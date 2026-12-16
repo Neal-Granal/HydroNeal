@@ -2,191 +2,32 @@
 const BACKEND_URL = "https://backend-hydroneal.onrender.com/generate";
 const BACKEND_TIMEOUT_MS = 12000;
 const TYPING_SPEED = 24;
+const CONTACT_EMAIL = "contact@hydroneal.ca";
 
-// --- CATALOGUE DES 6 CUVÉES HYDRONEAL (images organisées dans images/labels/) ---
-const RECIPES = [
-    {
-        id: "nature",
-        shortLabel: "🍯 Nature",
-        name: "Hydromel Nature",
-        subtitle: "Cuvée de l'Ancêtre",
-        meta: "12% Alc./Vol. • 75 cl",
-        color: "#b87d14",
-        bgTint: "rgba(184, 125, 20, 0.16)",
-        frontImg: "images/labels/label-nature-front.png",
-        backImg: "images/labels/label-nature-back.png",
-        tasting: [
-            { tag: "Robe :", text: "Dorée et limpide." },
-            { tag: "Nez :", text: "Fleurs sauvages et cire d'abeille." },
-            { tag: "Bouche :", text: "Douceur naturelle, notes de vanille et de nectar sauvage." }
-        ],
-        stats: [
-            { label: "Douceur", value: 76 },
-            { label: "Floral", value: 88 },
-            { label: "Puissance", value: 64 }
-        ],
-        pairings: [
-            { tag: "Alchimie :", text: "100% miel brut de fleurs sauvages, eau de source et levures secrètes." },
-            { tag: "Service :", text: "Frais de cave (10–12 °C), dans un verre tulipe." },
-            { tag: "Accords :", text: "Brie coulant, noix grillées, poires rôties ou tarte au miel." }
-        ],
-        quote: "« Nectar originel fermenté lentement dans les ombres de la cave selon les rites anciens. »"
-    },
-    {
-        id: "sarrasin",
-        shortLabel: "🌑 Sarrasin",
-        name: "Hydromel Sarrasin",
-        subtitle: "Cuvée Sarrasin Noir",
-        meta: "18% Alc./Vol. • 75 cl",
-        color: "#6d3b1a",
-        bgTint: "rgba(109, 59, 26, 0.16)",
-        frontImg: "images/labels/label-sarrasin-front.png",
-        backImg: "images/labels/label-sarrasin-back.png",
-        tasting: [
-            { tag: "Robe :", text: "Ambre sombre aux reflets d'ébène." },
-            { tag: "Nez :", text: "Cuir, mélasse, fumée douce et miel brut." },
-            { tag: "Bouche :", text: "Caramel brûlé, malt rustique et finale corsée." }
-        ],
-        stats: [
-            { label: "Puissance", value: 95 },
-            { label: "Caractère", value: 96 },
-            { label: "Douceur", value: 64 }
-        ],
-        pairings: [
-            { tag: "Alchimie :", text: "Miel de sarrasin sauvage, thé noir, eau de source et levures de la meute." },
-            { tag: "Service :", text: "Tempéré frais (12–14 °C), à laisser respirer avant de trinquer." },
-            { tag: "Accords :", text: "Bleu affiné, cheddar vieilli, gibier braisé ou chocolat noir 70%." }
-        ],
-        quote: "« Idéal pour accompagner un fromage fort ou une victoire difficile. »"
-    },
-    {
-        id: "cidre-baumier",
-        shortLabel: "🌲 Cidre",
-        name: "Cidre Baumier",
-        subtitle: "Le Souffle des Forêts",
-        meta: "7% Alc./Vol. • 75 cl",
-        color: "#2d5a3c",
-        bgTint: "rgba(45, 90, 60, 0.16)",
-        frontImg: "images/labels/label-cidre-baumier-front.png",
-        backImg: "images/labels/label-cidre-baumier-back.png",
-        tasting: [
-            { tag: "Robe :", text: "Or pâle aux reflets verdoyants." },
-            { tag: "Nez :", text: "Pomme fraîche du verger, résine de sapin et aiguilles froissées." },
-            { tag: "Bouche :", text: "Attaque acidulée, fraîcheur boréale, notes boisées et résineuses." }
-        ],
-        stats: [
-            { label: "Fraîcheur", value: 94 },
-            { label: "Boisé", value: 78 },
-            { label: "Puissance", value: 42 }
-        ],
-        pairings: [
-            { tag: "Alchimie :", text: "Jus de pommes fraîches, jeunes pousses de sapin baumier et levures 71B." },
-            { tag: "Service :", text: "Bien frais (6–8 °C) pour exalter les arômes de forêt." },
-            { tag: "Accords :", text: "Raclette, tomme fermière, porc grillé ou feu de camp." }
-        ],
-        quote: "« Né de la rencontre entre le verger d'automne et la forêt boréale. »"
-    },
-    {
-        id: "citron",
-        shortLabel: "☀️ Citron",
-        name: "Élixir Citron",
-        subtitle: "Rituel de l'Or Solaire",
-        meta: "12% Alc./Vol. • 50 cl",
-        color: "#c28500",
-        bgTint: "rgba(194, 133, 0, 0.16)",
-        frontImg: "images/labels/label-citron-front.png",
-        backImg: "images/labels/label-citron-back.png",
-        tasting: [
-            { tag: "Robe :", text: "Jaune vif, or solaire lumineux." },
-            { tag: "Nez :", text: "Zeste frais, huiles essentielles d'agrumes, touche douce." },
-            { tag: "Bouche :", text: "Attaque vive, acidité confite et chaleur alchimique." }
-        ],
-        stats: [
-            { label: "Acidité", value: 90 },
-            { label: "Fraîcheur", value: 92 },
-            { label: "Puissance", value: 65 }
-        ],
-        pairings: [
-            { tag: "Alchimie :", text: "Jus de citron pressé, tanins de thé noir, eau de source et fermentation vive." },
-            { tag: "Service :", text: "Très frais (6–8 °C), pur ou sur un gros glaçon." },
-            { tag: "Accords :", text: "Fruits de mer, poissons grillés, tartare ou soleil d'été." }
-        ],
-        quote: "« Une transmutation solaire de pure clarté, vive et désaltérante. »"
-    },
-    {
-        id: "sapin-baumier",
-        shortLabel: "🌿 Sapin",
-        name: "Élixir Sapin Baumier",
-        subtitle: "Esprit des Résines Boréales",
-        meta: "18% Alc./Vol. • 50 cl",
-        color: "#1e5b4c",
-        bgTint: "rgba(30, 91, 76, 0.16)",
-        frontImg: "images/labels/label-sapin-baumier-front.png",
-        backImg: "images/labels/label-sapin-baumier-back.png",
-        tasting: [
-            { tag: "Robe :", text: "Reflets d'or vert et d'émeraude." },
-            { tag: "Nez :", text: "Résine fraîche, sève de pin, menthol sauvage." },
-            { tag: "Bouche :", text: "Attaque boisée, balsamique, grande longueur boréale." }
-        ],
-        stats: [
-            { label: "Puissance", value: 95 },
-            { label: "Résineux", value: 94 },
-            { label: "Longueur", value: 88 }
-        ],
-        pairings: [
-            { tag: "Alchimie :", text: "Jeunes pousses de sapin baumier printanières, citron, sucre et levures boréales." },
-            { tag: "Service :", text: "Frais (8–10 °C), en digestif ou à petites gorgées." },
-            { tag: "Accords :", text: "Chocolat noir, fromages fumés, bûche forestière ou nuit d'hiver." }
-        ],
-        quote: "« L'essence brute des forêts de la meute, fermentée jusqu'à pleine puissance. »"
-    },
-    {
-        id: "skittle",
-        shortLabel: "🌈 Skittle",
-        name: "Potion Skittle",
-        subtitle: "Transmutation Arc-en-Ciel",
-        meta: "12% Alc./Vol. • 50 cl",
-        color: "#6b2d8b",
-        bgTint: "rgba(107, 45, 139, 0.16)",
-        frontImg: "images/labels/label-skittle-front.png",
-        backImg: "images/labels/label-skittle-back.png",
-        tasting: [
-            { tag: "Robe :", text: "Améthyste aux reflets magiques." },
-            { tag: "Nez :", text: "Fruits confits, baies acidulées, agrumes sucrés." },
-            { tag: "Bouche :", text: "Explosion fruitée, bonbon sauvage, finale acidulée et mystique." }
-        ],
-        stats: [
-            { label: "Fruité", value: 96 },
-            { label: "Hérésie", value: 100 },
-            { label: "Puissance", value: 64 }
-        ],
-        pairings: [
-            { tag: "Alchimie :", text: "Bonbons arc-en-ciel dissous, eau de source et levures alchimiques." },
-            { tag: "Service :", text: "Très frais (4–6 °C) ou en cocktail (New York Sour / Silver Fizz)." },
-            { tag: "Accords :", text: "Défis de taverne, soirées jeux de rôle et aventuriers téméraires." }
-        ],
-        quote: "« Une hérésie alchimique née d'un défi à la taverne qui défie les lois de la nature. »"
-    }
-];
-
-// Chapitres pour le Sommaire
+// Chapitres pour le Sommaire (20 pages équilibrées : 0..19)
 const CHAPTERS = [
     { title: "Couverture du Grimoire", page: 0, roman: "—" },
     { title: "Ex Libris & Garde", page: 1, roman: "I" },
     { title: "L'Alchimiste Sauvage", page: 2, roman: "II" },
     { title: "Le Rituel Interdit", page: 3, roman: "III" },
-    { title: "Grimoire des Saveurs (6 Cuvées)", page: 4, roman: "IV" },
-    { title: "Rumeurs de la Taverne", page: 5, roman: "V" },
-    { title: "Le Creuset des Légendes", page: 6, roman: "VI" },
-    { title: "Le Bestiaire", page: 7, roman: "VII" },
-    { title: "Le Code de la Meute", page: 8, roman: "VIII" },
-    { title: "Foire Aux Quêtes (FAQ)", page: 9, roman: "IX" },
-    { title: "Sceau Runique", page: 10, roman: "X" },
-    { title: "La Carte du Royaume", page: 11, roman: "XI" },
-    { title: "Fin du Grimoire", page: 12, roman: "XII" }
+    { title: "Index des 6 Cuvées", page: 4, roman: "IV" },
+    { title: "🍯 Hydromel Nature (12%)", page: 5, roman: "V" },
+    { title: "🌑 Hydromel Sarrasin (18%)", page: 6, roman: "VI" },
+    { title: "🌲 Cidre Baumier (7%)", page: 7, roman: "VII" },
+    { title: "☀️ Élixir Citron (12%)", page: 8, roman: "VIII" },
+    { title: "🌿 Élixir Sapin Baumier (18%)", page: 9, roman: "IX" },
+    { title: "🌈 Potion Skittle (12%)", page: 10, roman: "X" },
+    { title: "Rumeurs de la Taverne", page: 11, roman: "XI" },
+    { title: "Le Creuset des Légendes", page: 12, roman: "XII" },
+    { title: "Le Bestiaire", page: 13, roman: "XIII" },
+    { title: "Le Code de la Meute", page: 14, roman: "XIV" },
+    { title: "Foire Aux Quêtes (FAQ)", page: 15, roman: "XV" },
+    { title: "Sceau Runique", page: 16, roman: "XVI" },
+    { title: "La Carte du Royaume", page: 17, roman: "XVII" },
+    { title: "Le Serment & Fin", page: 18, roman: "XVIII" }
 ];
 
-// Banque locale de secours (si Render est en veille ou hors-ligne)
+// Banque locale de secours (si Render dort ou est hors-ligne)
 const FALLBACK_RUMORS = [
     { citation: "J'ai bu un verre d'Hydromel Sarrasin à 18% avant d'affronter un dragon : le dragon m'a demandé la recette.", auteur: "- Borin Barbe-de-Fer, Forgeron" },
     { citation: "Une gorgée de Potion Skittle et mon luth s'est mis à lancer des étincelles arc-en-ciel.", auteur: "- Elindor, Barde vagabond" },
@@ -214,15 +55,19 @@ let pageFlip = null;
 let scWidget = null;
 let audioEnabled = false;
 let audioCtx = null;
+let is3DEnabled = true;
+let isDraggingPage = false;
 let lastRumorIdx = -1;
-let currentRecipe = RECIPES[1];
 const activeTypeTimers = {};
+
+// État de l'inclinaison 3D lissée
+const tiltState = { targetX: 2.5, targetY: 0, curX: 2.5, curY: 0, glowX: 50, glowY: 32 };
 
 // --- INITIALISATION ---
 document.addEventListener('DOMContentLoaded', () => {
-    initEmbers();
-    initRecipes();
+    initMagicCanvas();
     initBook();
+    init3DParallax();
     initToc();
     initRunes();
     initInputs();
@@ -230,152 +75,171 @@ document.addEventListener('DOMContentLoaded', () => {
     initSoundCloud();
 });
 
-// --- PARTICULES D'AMBIANCE MULTI-COULEURS ALCHIMIQUES ---
-function initEmbers() {
-    const container = document.getElementById('embers-container');
-    if (!container) return;
-    const colors = [
-        'radial-gradient(circle, #fff3b0 0%, #d4a135 60%, transparent 100%)',
-        'radial-gradient(circle, #c8fff4 0%, #2a8f7e 60%, transparent 100%)',
-        'radial-gradient(circle, #f3d1ff 0%, #8e44ad 60%, transparent 100%)'
-    ];
-    const count = window.innerWidth < 768 ? 10 : 22;
+// --- MOTEUR DE PARTICULES CANVAS 2D (BRAISES, POUSSIÈRES D'OR & ÉCLATS) ---
+const particles = [];
+let magicCanvas = null;
+let magicCtx = null;
+
+function initMagicCanvas() {
+    magicCanvas = document.getElementById('magic-canvas');
+    if (!magicCanvas) return;
+    magicCtx = magicCanvas.getContext('2d');
+    if (!magicCtx) return;
+
+    function resize() {
+        magicCanvas.width = window.innerWidth;
+        magicCanvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    const baseCount = window.innerWidth < 768 ? 22 : 46;
+    for (let i = 0; i < baseCount; i++) {
+        particles.push(createAmbientMote(true));
+    }
+
+    requestAnimationFrame(tickParticles);
+}
+
+function createAmbientMote(randomY = false) {
+    const isEmber = Math.random() < 0.35;
+    return {
+        kind: 'ambient',
+        x: Math.random() * (magicCanvas?.width || window.innerWidth),
+        y: randomY ? Math.random() * (magicCanvas?.height || window.innerHeight) : (magicCanvas?.height || window.innerHeight) + 12,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: -(Math.random() * 0.45 + 0.18),
+        r: isEmber ? (Math.random() * 2.2 + 1.2) : (Math.random() * 1.8 + 0.7),
+        alpha: Math.random() * 0.5 + 0.2,
+        phase: Math.random() * Math.PI * 2,
+        color: isEmber ? '#ff9d2e' : '#f2d488'
+    };
+}
+
+function spawnMagicBurst(x, y, color = '#f0d283', count = 24) {
+    if (!magicCanvas) return;
+    const cx = typeof x === 'number' ? x : magicCanvas.width / 2;
+    const cy = typeof y === 'number' ? y : magicCanvas.height / 2;
     for (let i = 0; i < count; i++) {
-        const ember = document.createElement('div');
-        ember.className = 'ember';
-        const size = (Math.random() * 3.5 + 1.5).toFixed(1);
-        ember.style.width = `${size}px`;
-        ember.style.height = `${size}px`;
-        ember.style.left = `${(Math.random() * 100).toFixed(1)}%`;
-        ember.style.background = colors[i % colors.length];
-        ember.style.animationDuration = `${(Math.random() * 7 + 6).toFixed(1)}s`;
-        ember.style.animationDelay = `${(Math.random() * 8).toFixed(1)}s`;
-        container.appendChild(ember);
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const speed = Math.random() * 3.4 + 1.2;
+        particles.push({
+            kind: 'burst',
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 0.6,
+            r: Math.random() * 2.6 + 1.2,
+            alpha: 1,
+            decay: Math.random() * 0.022 + 0.015,
+            color: i % 3 === 0 ? '#fff6d6' : color
+        });
     }
 }
 
-// --- GRIMOIRE DES SAVEURS (6 RECETTES) ---
-function initRecipes() {
-    const selector = document.getElementById('recipe-selector');
-    if (!selector) return;
+function tickParticles() {
+    if (!magicCtx || !magicCanvas) return;
+    magicCtx.clearRect(0, 0, magicCanvas.width, magicCanvas.height);
 
-    selector.innerHTML = '';
-    RECIPES.forEach(recipe => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'recipe-pill';
-        btn.dataset.id = recipe.id;
-        btn.style.setProperty('--pill-color', recipe.color);
-        btn.textContent = recipe.shortLabel;
-        btn.setAttribute('role', 'tab');
-        btn.addEventListener('click', e => {
-            e.stopPropagation();
-            selectRecipe(recipe.id);
-        });
-        selector.appendChild(btn);
+    for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        if (p.kind === 'ambient') {
+            p.phase += 0.02;
+            p.x += p.vx + Math.sin(p.phase) * 0.22;
+            p.y += p.vy;
+            if (p.y < -15) {
+                particles[i] = createAmbientMote(false);
+                continue;
+            }
+            const flicker = p.alpha * (0.65 + 0.35 * Math.sin(p.phase * 1.8));
+            magicCtx.globalAlpha = flicker;
+            magicCtx.fillStyle = p.color;
+            magicCtx.shadowBlur = 8;
+            magicCtx.shadowColor = p.color;
+            magicCtx.beginPath();
+            magicCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            magicCtx.fill();
+        } else {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vx *= 0.96;
+            p.vy = p.vy * 0.96 + 0.03;
+            p.alpha -= p.decay;
+            if (p.alpha <= 0) {
+                particles.splice(i, 1);
+                continue;
+            }
+            magicCtx.globalAlpha = Math.max(0, p.alpha);
+            magicCtx.fillStyle = p.color;
+            magicCtx.shadowBlur = 12;
+            magicCtx.shadowColor = p.color;
+            magicCtx.beginPath();
+            magicCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            magicCtx.fill();
+        }
+    }
+
+    magicCtx.globalAlpha = 1;
+    magicCtx.shadowBlur = 0;
+    requestAnimationFrame(tickParticles);
+}
+
+// --- PARALLAXE & INCLINAISON 3D DU GRIMOIRE ---
+function init3DParallax() {
+    const rig = document.getElementById('book-3d-rig');
+    const spec = document.getElementById('book-specular');
+    if (!rig) return;
+
+    const isTouch = window.matchMedia('(pointer: coarse)').matches;
+    if (isTouch) {
+        is3DEnabled = false;
+        const btn = document.getElementById('toggle-3d-btn');
+        if (btn) btn.classList.remove('active');
+        return;
+    }
+
+    document.addEventListener('mousemove', e => {
+        if (!is3DEnabled || isDraggingPage) return;
+        const nx = (e.clientX / window.innerWidth) * 2 - 1;  // -1 .. 1
+        const ny = (e.clientY / window.innerHeight) * 2 - 1; // -1 .. 1
+        tiltState.targetY = nx * 5.2;
+        tiltState.targetX = 2.5 - ny * 3.4;
+        tiltState.glowX = 50 + nx * 32;
+        tiltState.glowY = 38 + ny * 28;
     });
 
-    selectRecipe('sarrasin');
-}
-
-function selectRecipe(recipeId) {
-    const recipe = RECIPES.find(r => r.id === recipeId) || RECIPES[0];
-    currentRecipe = recipe;
-
-    const pageEl = document.getElementById('flavors-page-content');
-    if (pageEl) {
-        pageEl.style.setProperty('--elixir-accent', recipe.color);
-        pageEl.style.setProperty('--elixir-bg', recipe.bgTint);
-    }
-
-    document.querySelectorAll('.recipe-pill').forEach(btn => {
-        const isActive = btn.dataset.id === recipe.id;
-        btn.classList.toggle('active', isActive);
-        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    document.addEventListener('mouseleave', () => {
+        tiltState.targetX = 2.5;
+        tiltState.targetY = 0;
+        tiltState.glowX = 50;
+        tiltState.glowY = 32;
     });
 
-    const frontImg = document.getElementById('recipe-front-img');
-    const backImg = document.getElementById('recipe-back-img');
-    if (frontImg) {
-        frontImg.src = recipe.frontImg;
-        frontImg.alt = `Étiquette Face — ${recipe.name}`;
-    }
-    if (backImg) {
-        backImg.src = recipe.backImg;
-        backImg.alt = `Étiquette Dos — ${recipe.name}`;
-    }
+    function animateTilt() {
+        const destX = (is3DEnabled && !isDraggingPage) ? tiltState.targetX : 0;
+        const destY = (is3DEnabled && !isDraggingPage) ? tiltState.targetY : 0;
+        tiltState.curX += (destX - tiltState.curX) * 0.08;
+        tiltState.curY += (destY - tiltState.curY) * 0.08;
 
-    const titleEl = document.getElementById('recipe-title');
-    const subEl = document.getElementById('recipe-subtitle');
-    const metaEl = document.getElementById('recipe-meta');
-    if (titleEl) titleEl.textContent = recipe.name;
-    if (subEl) subEl.textContent = recipe.subtitle;
-    if (metaEl) metaEl.textContent = recipe.meta;
-
-    const tastingList = document.getElementById('recipe-tasting-list');
-    if (tastingList) {
-        tastingList.innerHTML = '';
-        recipe.tasting.forEach(item => {
-            const li = document.createElement('li');
-            const span = document.createElement('span');
-            span.className = 'tag';
-            span.textContent = item.tag + ' ';
-            li.appendChild(span);
-            li.appendChild(document.createTextNode(item.text));
-            tastingList.appendChild(li);
-        });
+        rig.style.setProperty('--tilt-x', `${tiltState.curX.toFixed(2)}deg`);
+        rig.style.setProperty('--tilt-y', `${tiltState.curY.toFixed(2)}deg`);
+        if (spec) {
+            spec.style.setProperty('--glow-x', `${tiltState.glowX.toFixed(1)}%`);
+            spec.style.setProperty('--glow-y', `${tiltState.glowY.toFixed(1)}%`);
+        }
+        requestAnimationFrame(animateTilt);
     }
-
-    const statsEl = document.getElementById('recipe-stats');
-    if (statsEl) {
-        statsEl.innerHTML = '';
-        recipe.stats.forEach(st => {
-            const row = document.createElement('div');
-            row.className = 'stat-row';
-            const label = document.createElement('span');
-            label.textContent = st.label;
-            const track = document.createElement('div');
-            track.className = 'stat-track';
-            const fill = document.createElement('div');
-            fill.className = 'stat-fill';
-            fill.style.width = `${st.value}%`;
-            track.appendChild(fill);
-            row.append(label, track);
-            statsEl.appendChild(row);
-        });
-    }
-
-    const pairingsList = document.getElementById('recipe-pairings-list');
-    if (pairingsList) {
-        pairingsList.innerHTML = '';
-        recipe.pairings.forEach(item => {
-            const li = document.createElement('li');
-            const span = document.createElement('span');
-            span.className = 'tag';
-            span.textContent = item.tag + ' ';
-            li.appendChild(span);
-            li.appendChild(document.createTextNode(item.text));
-            pairingsList.appendChild(li);
-        });
-    }
-
-    const quoteEl = document.getElementById('recipe-quote');
-    if (quoteEl) quoteEl.textContent = recipe.quote;
+    requestAnimationFrame(animateTilt);
 }
 
-function openRecipe(recipeId) {
-    selectRecipe(recipeId);
-    goToPage(4);
+function toggle3DMode() {
+    is3DEnabled = !is3DEnabled;
+    const btn = document.getElementById('toggle-3d-btn');
+    if (btn) btn.classList.toggle('active', is3DEnabled);
+    showToast(is3DEnabled ? "Effet 3D interactif activé" : "Effet 3D mis en pause");
 }
 
-function zoomCurrentLabel(side) {
-    if (!currentRecipe) return;
-    const src = side === 'front' ? currentRecipe.frontImg : currentRecipe.backImg;
-    const labelSide = side === 'front' ? 'Étiquette Face' : 'Étiquette Dos';
-    zoomImage(src, `${labelSide} — ${currentRecipe.name} (${currentRecipe.meta})`);
-}
-
-// --- LIVRE (PageFlip + Fallback sécurisé) ---
+// --- LIVRE (St.PageFlip + Protection complète des clics) ---
 function initBook() {
     const bookEl = document.getElementById('book');
     if (!bookEl) return;
@@ -390,12 +254,13 @@ function initBook() {
             height: 700,
             size: 'stretch',
             minWidth: 300,
-            maxWidth: 560,
+            maxWidth: 550,
             minHeight: 460,
-            maxHeight: 780,
-            maxShadowOpacity: 0.45,
+            maxHeight: 770,
+            maxShadowOpacity: 0.52,
             showCover: true,
             usePortrait: true,
+            flippingTime: 850,
             mobileScrollSupport: false
         });
 
@@ -403,18 +268,19 @@ function initBook() {
         document.body.classList.remove('fallback-mode');
 
         pageFlip.on('flip', () => {
-            updateNavUI();
+            updateBookStateUI();
             playPaperSound();
+            animateVisibleBars();
+            const rect = bookEl.getBoundingClientRect();
+            spawnMagicBurst(rect.left + rect.width / 2, rect.top + rect.height * 0.45, '#e8c878', 14);
         });
 
-        updateNavUI();
-
-        document.querySelectorAll('.interactive-el, .zoomable, input, button, a').forEach(el => {
-            ['mousedown', 'pointerdown', 'touchstart'].forEach(evt => {
-                el.addEventListener(evt, e => e.stopPropagation(), { passive: true });
-            });
-            el.addEventListener('click', e => e.stopPropagation());
+        pageFlip.on('changeState', e => {
+            isDraggingPage = (e.data === 'user_fold' || e.data === 'flipping');
         });
+
+        updateBookStateUI();
+        protectInteractiveElements();
 
     } catch (err) {
         console.warn("Passage en mode parchemin (fallback) :", err);
@@ -422,16 +288,38 @@ function initBook() {
     }
 }
 
-function updateNavUI() {
+// Empêche St.PageFlip d'intercepter les clics sur boutons, onglets, inputs et images zoomables
+function protectInteractiveElements() {
+    const bookEl = document.getElementById('book');
+    if (!bookEl) return;
+    const selector = '.interactive-el, .zoomable, input, textarea, select, button, a';
+    const events = ['mousedown', 'mouseup', 'pointerdown', 'pointerup', 'touchstart', 'touchend'];
+
+    bookEl.querySelectorAll(selector).forEach(el => {
+        events.forEach(evt => {
+            el.addEventListener(evt, e => e.stopPropagation(), { passive: true });
+        });
+        el.addEventListener('click', e => e.stopPropagation());
+    });
+}
+
+function updateBookStateUI() {
     if (!pageFlip) return;
     const current = pageFlip.getCurrentPageIndex();
     const total = pageFlip.getPageCount();
     const indicator = document.getElementById('page-indicator');
     const prevBtn = document.getElementById('prev-btn');
     const nextBtn = document.getElementById('next-btn');
+    const rig = document.getElementById('book-3d-rig');
 
     if (prevBtn) prevBtn.disabled = current <= 0;
     if (nextBtn) nextBtn.disabled = current >= total - 1;
+
+    if (rig) {
+        rig.classList.toggle('is-closed-front', current === 0);
+        rig.classList.toggle('is-closed-back', current >= total - 1);
+        rig.classList.toggle('is-open', current > 0 && current < total - 1);
+    }
 
     if (indicator) {
         if (current === 0) {
@@ -444,17 +332,101 @@ function updateNavUI() {
     }
 }
 
-function prevPage() { if (pageFlip) pageFlip.flipPrev(); }
-function nextPage() { if (pageFlip) pageFlip.flipNext(); }
+// Anime les jauges sensorielles lorsqu'on arrive sur une page cuvée
+function animateVisibleBars() {
+    document.querySelectorAll('.stat-fill[data-width]').forEach(bar => {
+        const target = bar.getAttribute('data-width');
+        bar.style.transition = 'none';
+        bar.style.width = '0%';
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                bar.style.transition = 'width 0.75s cubic-bezier(0.22, 1, 0.36, 1)';
+                bar.style.width = target;
+            });
+        });
+    });
+}
+
+function prevPage() {
+    if (pageFlip) pageFlip.flipPrev();
+}
+
+function nextPage() {
+    if (pageFlip) pageFlip.flipNext();
+}
 
 function goToPage(pageIdx) {
     closeToc();
+    closeContactModal();
+    closeLegalModal();
+    closeZoom();
+
+    // Si l'écran d'accueil est encore là, on entre en silence
+    const startScreen = document.getElementById('start-screen');
+    if (startScreen) startScreen.remove();
+
+    const stage = document.getElementById('book-stage');
+    if (stage) {
+        stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
     if (pageFlip) {
-        pageFlip.flip(pageIdx);
-        document.getElementById('book')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const total = pageFlip.getPageCount();
+        const target = Math.max(0, Math.min(pageIdx, total - 1));
+        const current = pageFlip.getCurrentPageIndex();
+
+        if (current === target) {
+            animateVisibleBars();
+            return;
+        }
+
+        // Flip animé pour les pages proches, saut fiable turnToPage pour les sauts lointains
+        try {
+            if (Math.abs(target - current) <= 2 && pageFlip.getState() === 'read') {
+                pageFlip.flip(target);
+            } else {
+                pageFlip.turnToPage(target);
+                updateBookStateUI();
+                playPaperSound();
+                animateVisibleBars();
+                const bookEl = document.getElementById('book');
+                if (bookEl) {
+                    const rect = bookEl.getBoundingClientRect();
+                    spawnMagicBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, '#f0d283', 20);
+                }
+            }
+        } catch {
+            pageFlip.turnToPage(target);
+            updateBookStateUI();
+        }
     } else {
         const pages = document.querySelectorAll('#book .page');
         pages[pageIdx]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+}
+
+function ribbonJump(pageIdx, burstColor) {
+    goToPage(pageIdx);
+    spawnMagicBurst(window.innerWidth / 2, window.innerHeight * 0.65, burstColor, 26);
+}
+
+// --- ONGLETS DÉGUSTATION / ACCORDS (SCOPÉS PAR PAGE CUVÉE) ---
+function switchPageTab(btnEl, targetPanel) {
+    const pageBody = btnEl.closest('.page-body');
+    if (!pageBody) return;
+
+    pageBody.querySelectorAll('.taste-tab').forEach(btn => {
+        const active = btn === btnEl;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+
+    pageBody.querySelectorAll('.taste-panel').forEach(panel => {
+        panel.classList.toggle('active', panel.dataset.panel === targetPanel);
+    });
+
+    if (targetPanel === 'notes') {
+        animateVisibleBars();
     }
 }
 
@@ -478,10 +450,56 @@ function openToc() {
     const modal = document.getElementById('toc-modal');
     if (modal) modal.style.display = 'flex';
 }
-
 function closeToc() {
     const modal = document.getElementById('toc-modal');
     if (modal) modal.style.display = 'none';
+}
+
+// --- MODALES CONTACT & CHARTE ---
+function openContactModal() {
+    const modal = document.getElementById('contact-modal');
+    if (modal) modal.style.display = 'flex';
+}
+function closeContactModal() {
+    const modal = document.getElementById('contact-modal');
+    if (modal) modal.style.display = 'none';
+}
+
+function openLegalModal() {
+    const modal = document.getElementById('legal-modal');
+    if (modal) modal.style.display = 'flex';
+}
+function closeLegalModal() {
+    const modal = document.getElementById('legal-modal');
+    if (modal) modal.style.display = 'none';
+}
+
+function buildRavenText() {
+    const name = (document.getElementById('raven-name')?.value || 'Un voyageur').trim();
+    const cuvee = document.getElementById('raven-cuvee')?.value || 'Général';
+    const msg = (document.getElementById('raven-msg')?.value || '').trim();
+    return {
+        subject: `[HydroNeal] Message de ${name} — ${cuvee}`,
+        body: `Bonjour Neal,\n\nNom : ${name}\nCuvée : ${cuvee}\n\nMessage :\n${msg}\n\n— Envoyé depuis le Grimoire HydroNeal`
+    };
+}
+
+function sendRaven(e) {
+    e.preventDefault();
+    const { subject, body } = buildRavenText();
+    const mailtoUrl = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = mailtoUrl;
+    showToast("Le corbeau s'envole vers votre messagerie !");
+    spawnMagicBurst(window.innerWidth / 2, window.innerHeight / 2, '#f0d283', 28);
+}
+
+function copyRavenMessage() {
+    const { subject, body } = buildRavenText();
+    copyText(`À : ${CONTACT_EMAIL}\nObjet : ${subject}\n\n${body}`);
+}
+
+function copyEmail() {
+    copyText(CONTACT_EMAIL);
 }
 
 // --- CLAVIER ---
@@ -491,21 +509,14 @@ function initKeyboard() {
         if (e.key === 'Escape') {
             closeZoom();
             closeToc();
+            closeContactModal();
+            closeLegalModal();
             return;
         }
-        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
         if (e.key === 'ArrowRight') nextPage();
         if (e.key === 'ArrowLeft') prevPage();
     });
-}
-
-// --- ONGLETS SAVEURS ---
-function switchTasteTab(tabId, btnEl) {
-    document.querySelectorAll('.taste-tab').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.taste-panel').forEach(p => p.classList.remove('active'));
-    if (btnEl) btnEl.classList.add('active');
-    const panel = document.getElementById(`tab-${tabId}`);
-    if (panel) panel.classList.add('active');
 }
 
 // --- ZOOM ---
@@ -564,6 +575,9 @@ function initRunes() {
         }
 
         display.textContent = res;
+        display.classList.remove('forged');
+        void display.offsetWidth;
+        display.classList.add('forged');
 
         let hash = 0;
         for (let i = 0; i < clean.length; i++) {
@@ -623,7 +637,7 @@ async function callBackend(prompt) {
         const data = await response.json();
         if (!data.text) throw new Error("Réponse vide");
         return { ok: true, text: data.text };
-    } catch (error) {
+    } catch {
         clearTimeout(timer);
         return { ok: false, text: null };
     }
@@ -638,7 +652,6 @@ function parseJsonSafe(rawText) {
 function typeWriter(text, elementId) {
     const el = document.getElementById(elementId);
     if (!el) return;
-
     if (activeTypeTimers[elementId]) clearTimeout(activeTypeTimers[elementId]);
 
     el.textContent = "";
@@ -726,6 +739,8 @@ async function generateRumor(e) {
 
     out.appendChild(box);
     typeWriter(data.citation, 'dynamic-quote-text');
+    playChimeSound();
+    spawnMagicBurst(window.innerWidth * 0.35, window.innerHeight * 0.5, '#f0d283', 20);
 }
 
 // --- CREUSET DES LÉGENDES ---
@@ -770,16 +785,19 @@ async function generateLegend(e) {
     const loader = document.getElementById('legend-loader');
     const status = document.getElementById('legend-status');
     const out = document.getElementById('legend-output');
+    const cruciblePage = document.getElementById('crucible-page');
 
     loader.style.display = 'block';
     status.textContent = "Transmutation en cours dans le creuset...";
     out.innerHTML = '';
+    cruciblePage?.classList.add('transmuting');
 
     const prompt = `Agis comme un vieil alchimiste brasseur. L'utilisateur te donne l'ingrédient principal : "${rawIngredient}". Crée une recette d'élixir fermenté magique. 1. Donne un Nom Épique pour la recette. 2. Liste 3 à 5 ingrédients (mélange de fantastique et commun). 3. Décris l'effet magique en une phrase courte. Réponds UNIQUEMENT en JSON sous ce format : { "nom": "Nom de la Recette", "ingredients": ["Ingrédient 1", "Ingrédient 2", "Ingrédient 3"], "description": "Description de l'effet." }`;
 
     const result = await callBackend(prompt);
     loader.style.display = 'none';
     status.textContent = "";
+    cruciblePage?.classList.remove('transmuting');
 
     let data = null;
     let isLocal = false;
@@ -833,9 +851,11 @@ async function generateLegend(e) {
 
     out.appendChild(card);
     typeWriter(data.description, 'legend-desc');
+    playChimeSound();
+    spawnMagicBurst(window.innerWidth * 0.65, window.innerHeight * 0.5, '#ffaa33', 28);
 }
 
-// --- AUDIO & SON DE PARCHEMIN ---
+// --- AUDIO, SON DE PARCHEMIN & CARILLON ALCHIMIQUE ---
 function initSoundCloud() {
     const iframe = document.getElementById('sc-player');
     if (!iframe || typeof SC === 'undefined') return;
@@ -849,18 +869,24 @@ function initSoundCloud() {
 function setAudioUI(isPlaying) {
     audioEnabled = isPlaying;
     const btn = document.getElementById('audio-btn');
-    if (btn) btn.textContent = isPlaying ? '🔊' : '🔇';
+    if (btn) {
+        btn.textContent = isPlaying ? '🔊' : '🔇';
+        btn.classList.toggle('active', isPlaying);
+    }
 }
 
 function enterSite(withSound = true) {
     const screen = document.getElementById('start-screen');
     if (screen) {
-        screen.style.opacity = '0';
-        setTimeout(() => screen.remove(), 700);
+        screen.classList.add('entering');
+        setTimeout(() => screen.remove(), 860);
     }
+
+    spawnMagicBurst(window.innerWidth / 2, window.innerHeight / 2, '#f0d283', 38);
 
     if (withSound) {
         setAudioUI(true);
+        playChimeSound();
         try {
             if (!scWidget && typeof SC !== 'undefined') {
                 scWidget = SC.Widget(document.querySelector('#sc-player'));
@@ -891,38 +917,64 @@ function toggleAudio() {
     }
 }
 
+function getAudioContext() {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return null;
+    if (!audioCtx) audioCtx = new AudioContextClass();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+}
+
 function playPaperSound() {
     if (!audioEnabled) return;
     try {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) return;
-        if (!audioCtx) audioCtx = new AudioContextClass();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-
-        const duration = 0.14;
-        const bufferSize = Math.floor(audioCtx.sampleRate * duration);
-        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const duration = 0.16;
+        const bufferSize = Math.floor(ctx.sampleRate * duration);
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
         const data = buffer.getChannelData(0);
         for (let i = 0; i < bufferSize; i++) {
             const env = Math.sin((i / bufferSize) * Math.PI);
             data[i] = (Math.random() * 2 - 1) * env * 0.18;
         }
-
-        const noise = audioCtx.createBufferSource();
+        const noise = ctx.createBufferSource();
         noise.buffer = buffer;
 
-        const filter = audioCtx.createBiquadFilter();
+        const filter = ctx.createBiquadFilter();
         filter.type = 'bandpass';
-        filter.frequency.value = 1100;
-        filter.Q.value = 1.2;
+        filter.frequency.value = 1050;
+        filter.Q.value = 1.1;
 
-        const gain = audioCtx.createGain();
-        gain.gain.value = 0.25;
+        const gain = ctx.createGain();
+        gain.gain.value = 0.24;
 
         noise.connect(filter);
         filter.connect(gain);
-        gain.connect(audioCtx.destination);
+        gain.connect(ctx.destination);
         noise.start();
+    } catch {}
+}
+
+function playChimeSound() {
+    if (!audioEnabled) return;
+    try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [523.25, 659.25, 783.99].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.06);
+            gain.gain.setValueAtTime(0.0001, now + idx * 0.06);
+            gain.gain.exponentialRampToValueAtTime(0.06, now + idx * 0.06 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.06 + 0.55);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.06);
+            osc.stop(now + idx * 0.06 + 0.6);
+        });
     } catch {}
 }
 
@@ -944,23 +996,29 @@ function showToast(message) {
     toast.textContent = message;
     toast.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
 }
 
 // Exposition globale
 window.enterSite = enterSite;
 window.toggleAudio = toggleAudio;
+window.toggle3DMode = toggle3DMode;
 window.zoomImage = zoomImage;
-window.zoomCurrentLabel = zoomCurrentLabel;
 window.closeZoom = closeZoom;
 window.openToc = openToc;
 window.closeToc = closeToc;
+window.openContactModal = openContactModal;
+window.closeContactModal = closeContactModal;
+window.openLegalModal = openLegalModal;
+window.closeLegalModal = closeLegalModal;
+window.sendRaven = sendRaven;
+window.copyRavenMessage = copyRavenMessage;
+window.copyEmail = copyEmail;
 window.prevPage = prevPage;
 window.nextPage = nextPage;
 window.goToPage = goToPage;
-window.selectRecipe = selectRecipe;
-window.openRecipe = openRecipe;
-window.switchTasteTab = switchTasteTab;
+window.ribbonJump = ribbonJump;
+window.switchPageTab = switchPageTab;
 window.generateRumor = generateRumor;
 window.generateLegend = generateLegend;
 window.pickIngredient = pickIngredient;

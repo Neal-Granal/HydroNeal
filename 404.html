@@ -7,99 +7,33 @@
     <link rel="icon" href="images/seals/icone-loup.png" type="image/png">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=MedievalSharp&family=Cinzel+Decorative:wght@700&family=Cinzel:wght@400;700&display=swap');
-
         body {
-            margin: 0;
-            padding: 20px;
-            background-color: #14100d;
-            background-image:
-                radial-gradient(circle at 50% 40%, rgba(35, 91, 82, 0.22) 0%, transparent 55%),
-                radial-gradient(circle at center, #1e1610 0%, #050403 100%);
-            min-height: 100vh;
-            box-sizing: border-box;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            font-family: 'MedievalSharp', cursive;
-            color: #e6d6bc;
-            text-align: center;
-            overflow: hidden;
+            margin: 0; padding: 20px;
+            background-color: #0e0805;
+            background-image: radial-gradient(circle at 50% 40%, rgba(168, 108, 36, 0.22) 0%, #160c07 52%, #050302 100%);
+            min-height: 100vh; box-sizing: border-box;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            font-family: 'MedievalSharp', cursive; color: #efe2c8; text-align: center; overflow: hidden;
         }
-
         h1 {
-            font-family: 'Cinzel Decorative', cursive;
-            font-size: clamp(4.5em, 15vw, 8em);
-            margin: 0;
-            background: linear-gradient(to bottom, #fff5d1 0%, #e7c675 50%, #a57726 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 0 22px rgba(212, 177, 106, 0.45));
-            animation: pulse 3.5s infinite ease-in-out;
+            font-family: 'Cinzel Decorative', cursive; font-size: clamp(4.5em, 15vw, 8em); margin: 0;
+            background: linear-gradient(to bottom, #fff6d6 0%, #eac774 50%, #a57220 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 22px rgba(201, 162, 75, 0.5));
         }
-
-        p {
-            font-size: 1.3em;
-            color: #dfd0b8;
-            max-width: 560px;
-            line-height: 1.6;
-            margin: 14px 0 0;
-        }
-
+        p { font-size: 1.25em; color: #dfc9a2; max-width: 540px; line-height: 1.6; margin: 14px 0 0; }
         .btn-return {
-            margin-top: 34px;
-            padding: 14px 36px;
-            background: rgba(212, 177, 106, 0.08);
-            color: #f2d488;
-            border: 2px solid #d4b16a;
-            font-size: 1.1em;
-            font-family: 'Cinzel Decorative', cursive;
-            text-decoration: none;
-            transition: all 0.3s;
-            text-transform: uppercase;
-            box-shadow: 0 0 18px rgba(212, 177, 106, 0.2);
+            margin-top: 32px; padding: 14px 36px;
+            background: rgba(201, 162, 75, 0.1); color: #f0d283;
+            border: 2px solid #c9a24b; font-size: 1.08em;
+            font-family: 'Cinzel Decorative', cursive; text-decoration: none;
+            transition: all 0.3s; text-transform: uppercase;
+            box-shadow: 0 0 18px rgba(201, 162, 75, 0.25);
         }
-        .btn-return:hover {
-            background: #d4b16a;
-            color: #14100d;
-            box-shadow: 0 0 32px rgba(242, 212, 136, 0.55);
-            transform: translateY(-2px);
-        }
-
-        @keyframes pulse {
-            0%, 100% { filter: drop-shadow(0 0 14px rgba(212, 177, 106, 0.35)); }
-            50% { filter: drop-shadow(0 0 30px rgba(242, 212, 136, 0.75)); }
-        }
-
-        .ash {
-            position: absolute;
-            background: radial-gradient(circle, #f2d488 0%, #8e6c2b 70%, transparent 100%);
-            border-radius: 50%;
-            animation: fall linear infinite;
-            opacity: 0;
-            pointer-events: none;
-        }
-        @keyframes fall {
-            0% { transform: translateY(-10vh); opacity: 0; }
-            20% { opacity: 0.65; }
-            100% { transform: translateY(110vh); opacity: 0; }
-        }
+        .btn-return:hover { background: #c9a24b; color: #140c07; transform: translateY(-2px); }
     </style>
 </head>
 <body>
-    <script>
-        for (let i = 0; i < 20; i++) {
-            const ash = document.createElement('div');
-            ash.className = 'ash';
-            ash.style.left = Math.random() * 100 + 'vw';
-            ash.style.width = (Math.random() * 4 + 2) + 'px';
-            ash.style.height = ash.style.width;
-            ash.style.animationDuration = (Math.random() * 6 + 5) + 's';
-            ash.style.animationDelay = (Math.random() * 5) + 's';
-            document.body.appendChild(ash);
-        }
-    </script>
-
     <h1>404</h1>
     <p>Vous vous êtes aventuré trop loin dans la forêt boréale...<br>Cette page du grimoire a disparu dans la brume.</p>
     <a href="/" class="btn-return">Retourner au Grimoire</a>

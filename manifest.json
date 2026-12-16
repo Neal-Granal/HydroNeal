@@ -3,8 +3,8 @@
   "short_name": "HydroNeal",
   "start_url": "/index.html",
   "display": "standalone",
-  "background_color": "#14100d",
-  "theme_color": "#1a120d",
+  "background_color": "#0e0805",
+  "theme_color": "#140c07",
   "orientation": "portrait",
   "icons": [
     {
