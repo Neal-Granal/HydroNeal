@@ -2,7 +2,9 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>HydroNeal – Grimoire 3D d'Alchimie &amp; Fermentations Boréales</title>
     <meta name="description" content="HydroNeal : hydromels, cidre baumier et élixirs artisanaux brassés dans l'ombre, partagés dans la lumière. Feuilleter le grimoire 3D des 6 cuvées, de la Cave, de l'Oracle et du Carnet de Dégustation.">
     <meta name="theme-color" content="#140c07">
@@ -19,11 +21,17 @@
     <link rel="apple-touch-icon" href="images/seals/favicon-loup.png">
     <link rel="manifest" href="manifest.json">
 
+    <!-- Polices (préconnexion rapide sans blocage @import) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=MedievalSharp&family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=Uncial+Antiqua&family=Noto+Sans+Runic&display=swap">
+
     <!-- Styles -->
     <link rel="stylesheet" href="style.css">
 
     <!-- Librairies & Données -->
     <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" defer></script>
     <script src="https://w.soundcloud.com/player/api.js" defer></script>
     <script src="data.js" defer></script>
     <script src="script.js" defer></script>
@@ -33,11 +41,112 @@
     <!-- Fond & Ambiance de la Table d'Alchimiste -->
     <div class="desk-backdrop" aria-hidden="true"></div>
     <div class="desk-fire-ambient" id="desk-fire-ambient" aria-hidden="true"></div>
+    <div class="desk-aurora" id="desk-aurora" aria-hidden="true"></div>
+    <div class="desk-god-rays" id="desk-god-rays" aria-hidden="true">
+        <div class="god-ray ray-1"></div>
+        <div class="god-ray ray-2"></div>
+        <div class="god-ray ray-3"></div>
+    </div>
+    <div class="desk-astrolabe-circle" id="desk-astrolabe-circle" aria-hidden="true">
+        <svg viewBox="0 0 600 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="300" cy="300" r="286" stroke="#c9a24b" stroke-width="1.2" stroke-dasharray="10 8" opacity="0.5"/>
+            <circle cx="300" cy="300" r="264" stroke="#f0d283" stroke-width="0.9" opacity="0.38"/>
+            <circle cx="300" cy="300" r="228" stroke="#c9a24b" stroke-width="1.1" stroke-dasharray="3 9" opacity="0.46"/>
+            <polygon points="300,24 539,438 61,438" stroke="#c9a24b" stroke-width="0.8" opacity="0.28"/>
+            <polygon points="300,576 539,162 61,162" stroke="#c9a24b" stroke-width="0.8" opacity="0.28"/>
+            <circle cx="300" cy="24" r="5" fill="#f0d283" opacity="0.6"/>
+            <circle cx="300" cy="576" r="5" fill="#f0d283" opacity="0.6"/>
+            <circle cx="24" cy="300" r="5" fill="#f0d283" opacity="0.6"/>
+            <circle cx="576" cy="300" r="5" fill="#f0d283" opacity="0.6"/>
+        </svg>
+    </div>
+    <div class="cursor-torch-light" id="cursor-torch-light" aria-hidden="true"></div>
+    <div class="cellar-vignette" id="cellar-vignette" aria-hidden="true"></div>
     <div class="desk-corners" aria-hidden="true">
-        <svg class="desk-corner c-tl" viewBox="0 0 90 90" fill="none"><path d="M4,86 L4,14 Q4,4 14,4 L86,4 M14,62 L14,14 L62,14 M4,28 Q20,28 28,4" stroke="#c9a24b" stroke-width="1.6" opacity="0.42"/><circle cx="14" cy="14" r="3" fill="#c9a24b" opacity="0.55"/></svg>
-        <svg class="desk-corner c-tr" viewBox="0 0 90 90" fill="none"><path d="M4,86 L4,14 Q4,4 14,4 L86,4 M14,62 L14,14 L62,14 M4,28 Q20,28 28,4" stroke="#c9a24b" stroke-width="1.6" opacity="0.42"/><circle cx="14" cy="14" r="3" fill="#c9a24b" opacity="0.55"/></svg>
-        <svg class="desk-corner c-bl" viewBox="0 0 90 90" fill="none"><path d="M4,86 L4,14 Q4,4 14,4 L86,4 M14,62 L14,14 L62,14 M4,28 Q20,28 28,4" stroke="#c9a24b" stroke-width="1.6" opacity="0.42"/><circle cx="14" cy="14" r="3" fill="#c9a24b" opacity="0.55"/></svg>
-        <svg class="desk-corner c-br" viewBox="0 0 90 90" fill="none"><path d="M4,86 L4,14 Q4,4 14,4 L86,4 M14,62 L14,14 L62,14 M4,28 Q20,28 28,4" stroke="#c9a24b" stroke-width="1.6" opacity="0.42"/><circle cx="14" cy="14" r="3" fill="#c9a24b" opacity="0.55"/></svg>
+        <svg class="desk-corner c-tl" viewBox="0 0 90 90" fill="none"><path d="M4,86 L4,14 Q4,4 14,4 L86,4 M14,62 L14,14 L62,14 M4,28 Q20,28 28,4" stroke="#c9a24b" stroke-width="1.6" opacity="0.46"/><circle cx="14" cy="14" r="3" fill="#c9a24b" opacity="0.62"/></svg>
+        <svg class="desk-corner c-tr" viewBox="0 0 90 90" fill="none"><path d="M4,86 L4,14 Q4,4 14,4 L86,4 M14,62 L14,14 L62,14 M4,28 Q20,28 28,4" stroke="#c9a24b" stroke-width="1.6" opacity="0.46"/><circle cx="14" cy="14" r="3" fill="#c9a24b" opacity="0.62"/></svg>
+        <svg class="desk-corner c-bl" viewBox="0 0 90 90" fill="none"><path d="M4,86 L4,14 Q4,4 14,4 L86,4 M14,62 L14,14 L62,14 M4,28 Q20,28 28,4" stroke="#c9a24b" stroke-width="1.6" opacity="0.46"/><circle cx="14" cy="14" r="3" fill="#c9a24b" opacity="0.62"/></svg>
+        <svg class="desk-corner c-br" viewBox="0 0 90 90" fill="none"><path d="M4,86 L4,14 Q4,4 14,4 L86,4 M14,62 L14,14 L62,14 M4,28 Q20,28 28,4" stroke="#c9a24b" stroke-width="1.6" opacity="0.46"/><circle cx="14" cy="14" r="3" fill="#c9a24b" opacity="0.62"/></svg>
+    </div>
+
+    <!-- Objets d'Alchimiste posés sur l'établi (Grands écrans) -->
+    <div class="desk-props" aria-hidden="false">
+        <!-- Fiole d'Élixir Vivante (change de teinte selon la cuvée ouverte) -->
+        <button type="button" class="desk-prop desk-phial-prop wax-trigger" id="desk-phial" onclick="interactDeskPhial(event)" title="Fiole d'Élixir — réagit à la cuvée ouverte (cliquer pour consulter l'Oracle)" aria-label="Fiole d'Élixir vivante">
+            <span class="phial-desk-glow" aria-hidden="true"></span>
+            <svg class="phial-svg" viewBox="0 0 96 128" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="glassReflect" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.34"/>
+                        <stop offset="28%" stop-color="#ffffff" stop-opacity="0.06"/>
+                        <stop offset="76%" stop-color="#000000" stop-opacity="0.22"/>
+                        <stop offset="100%" stop-color="#ffffff" stop-opacity="0.2"/>
+                    </linearGradient>
+                    <linearGradient id="corkGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#6b4523"/>
+                        <stop offset="45%" stop-color="#b4834b"/>
+                        <stop offset="100%" stop-color="#533318"/>
+                    </linearGradient>
+                    <clipPath id="phialBulbClip">
+                        <circle cx="48" cy="84" r="32"/>
+                    </clipPath>
+                </defs>
+                <!-- Ombre sur le bois -->
+                <ellipse cx="48" cy="120" rx="33" ry="6" fill="rgba(0,0,0,0.72)"/>
+                <!-- Bouchon de liège -->
+                <path d="M38,14 L58,14 L55,32 L41,32 Z" fill="url(#corkGrad)" stroke="#3e2612" stroke-width="1"/>
+                <!-- Col en verre & bague laiton -->
+                <path d="M39,30 L57,30 L55,54 L41,54 Z" fill="rgba(230,242,245,0.16)" stroke="rgba(232,204,148,0.5)" stroke-width="1.4"/>
+                <rect x="36" y="29" width="24" height="5" rx="2.5" fill="#c9a24b" stroke="#5b3e12" stroke-width="1"/>
+                <rect x="39" y="48" width="18" height="4" rx="2" fill="#9b7329"/>
+                <!-- Liquide alchimique réactif -->
+                <g clip-path="url(#phialBulbClip)">
+                    <rect class="phial-liquid" x="12" y="70" width="72" height="50"/>
+                    <ellipse class="phial-surface" cx="48" cy="70" rx="30" ry="5"/>
+                    <circle class="phial-bubble b1" cx="38" cy="96" r="2.6" fill="rgba(255,250,230,0.7)"/>
+                    <circle class="phial-bubble b2" cx="54" cy="102" r="1.9" fill="rgba(255,250,230,0.65)"/>
+                    <circle class="phial-bubble b3" cx="46" cy="88" r="2.2" fill="rgba(255,250,230,0.6)"/>
+                </g>
+                <!-- Bulbe de verre soufflé & reflets -->
+                <circle cx="48" cy="84" r="32" fill="url(#glassReflect)" stroke="rgba(240,218,166,0.52)" stroke-width="1.8"/>
+                <path d="M27,76 Q25,92 34,104" stroke="rgba(255,255,255,0.48)" stroke-width="3" stroke-linecap="round" fill="none"/>
+                <circle cx="31" cy="68" r="2.2" fill="rgba(255,255,255,0.68)"/>
+            </svg>
+            <span class="desk-prop-tag" id="desk-phial-label">Élixir</span>
+        </button>
+
+        <!-- Sceau de Cire & Plume d'Alchimiste -->
+        <button type="button" class="desk-prop desk-seal-prop wax-trigger" data-jump-section="carnet" data-burst="#a32f1e" title="Sceau & Plume — ouvrir le Carnet de Dégustation" aria-label="Ouvrir le Carnet de Dégustation">
+            <svg class="seal-prop-svg" viewBox="0 0 116 106" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="woodHandle" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#2c160c"/>
+                        <stop offset="42%" stop-color="#6b391e"/>
+                        <stop offset="100%" stop-color="#1d0d06"/>
+                    </linearGradient>
+                    <radialGradient id="waxPuddle" cx="45%" cy="42%" r="58%">
+                        <stop offset="0%" stop-color="#c63f2a"/>
+                        <stop offset="65%" stop-color="#7a1e13"/>
+                        <stop offset="100%" stop-color="#3c0b06"/>
+                    </radialGradient>
+                </defs>
+                <!-- Plume d'oie dorée posée en diagonale -->
+                <g transform="rotate(-24 62 56)">
+                    <path d="M18,74 Q58,52 104,22" stroke="#ecd9b0" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                    <path d="M40,60 Q64,34 102,22 Q86,44 58,58 Z" fill="#dfc48c" opacity="0.88"/>
+                    <path d="M44,58 Q74,48 98,26 Q72,34 44,58 Z" fill="#b48f52" opacity="0.65"/>
+                </g>
+                <!-- Cachet de cire rouge sur le bois -->
+                <ellipse cx="42" cy="84" rx="26" ry="12" fill="rgba(0,0,0,0.62)"/>
+                <path d="M22,78 C18,86 27,93 42,92 C58,93 66,85 62,77 C58,70 49,68 41,69 C31,68 24,72 22,78 Z" fill="url(#waxPuddle)" stroke="#4c100a" stroke-width="1.2"/>
+                <ellipse cx="42" cy="79" rx="14" ry="7" fill="none" stroke="#e4a07e" stroke-width="1" opacity="0.55"/>
+                <!-- Tampon manche bois & base laiton -->
+                <path d="M68,72 L94,72 L90,82 L72,82 Z" fill="#c9a24b" stroke="#4d330f" stroke-width="1"/>
+                <path d="M75,72 C73,54 70,42 74,32 C78,24 84,24 88,32 C92,42 89,54 87,72 Z" fill="url(#woodHandle)" stroke="#1c0d07" stroke-width="1"/>
+                <ellipse cx="81" cy="82" rx="11" ry="3.5" fill="#9a7228"/>
+            </svg>
+            <span class="desk-prop-tag">Carnet</span>
+        </button>
     </div>
 
     <!-- Canvas 2D : Braises, poussières d'or et éclats alchimiques -->
@@ -68,14 +177,22 @@
         <p class="start-tagline">Grimoire d'Alchimie &amp; Fermentations Boréales</p>
         <button type="button" class="start-btn wax-trigger" onclick="enterSite(true)">Entrer dans le Royaume</button>
         <p class="start-hint">Active l'ambiance sonore du laboratoire &amp; les effets 3D</p>
+        <button type="button" id="resume-reading-btn" class="start-resume-btn wax-trigger" onclick="resumeSavedReading()" style="display:none;">📖 Reprendre ma lecture</button>
         <button type="button" class="start-silent-btn" onclick="enterSite(false)">Entrer en silence</button>
     </div>
 
-    <!-- Modale de Zoom -->
+    <!-- Modale de Zoom + Loupe d'Alchimiste 2.2x -->
     <div id="zoom-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Aperçu agrandi" onclick="closeZoom()">
-        <button type="button" class="modal-close" aria-label="Fermer l'aperçu" onclick="closeZoom()">&times;</button>
-        <img class="modal-content" id="img-in-modal" alt="" onclick="event.stopPropagation()">
+        <div class="zoom-toolbar" onclick="event.stopPropagation()">
+            <button type="button" id="zoom-lens-btn" class="zoom-tool-btn" onclick="toggleZoomMagnifier()" title="Activer la Loupe d'Alchimiste (touche Z)">🔍 Loupe 2× : Off</button>
+            <button type="button" class="zoom-tool-btn zoom-close-btn" aria-label="Fermer l'aperçu" onclick="closeZoom()">✕ Fermer</button>
+        </div>
+        <div class="zoom-frame" id="zoom-frame" onclick="event.stopPropagation()">
+            <img class="modal-content" id="img-in-modal" alt="" onclick="toggleZoomMagnifier()">
+            <div class="magnifier-lens" id="magnifier-lens" aria-hidden="true"></div>
+        </div>
         <div id="caption"></div>
+        <p class="zoom-hint">Touchez ou cliquez sur l'image (touche Z) pour activer la Loupe 2×</p>
     </div>
 
     <!-- Modale Sommaire -->
@@ -84,6 +201,14 @@
             <button type="button" class="modal-close-dark" aria-label="Fermer le sommaire" onclick="closeToc()">&times;</button>
             <h3>Table des Chapitres</h3>
             <div class="divider">~ ❦ ~</div>
+            <div class="toc-search-wrap">
+                <input type="search" id="toc-search-input" class="toc-search-input" placeholder="🔍 Chercher (ex: 18%, sapin, fromage, bleuet...)" autocomplete="off" aria-label="Rechercher dans le grimoire">
+            </div>
+            <div class="toc-quick-tools">
+                <button type="button" class="toc-chip-tool wax-trigger" onclick="openCompareModal()">⚔️ Comparer 2 Cuvées</button>
+                <button type="button" class="toc-chip-tool wax-trigger" onclick="openBottle3D()">🍾 Bouteilles 3D</button>
+            </div>
+            <p class="toc-search-empty" id="toc-search-empty" style="display:none;">Aucun parchemin ne correspond à cette recherche.</p>
             <ul class="toc-list" id="toc-list"></ul>
         </div>
     </div>
@@ -127,10 +252,104 @@
         </div>
     </div>
 
+    <!-- Modale Bouteille Grolsch 3D Interactive (360° + Bouchon Mécanique) -->
+    <div id="bottle-3d-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Vue Bouteille Grolsch 3D Interactive" onclick="closeBottle3D()">
+        <div class="bottle-modal-card" onclick="event.stopPropagation()">
+            <div class="bottle-modal-header">
+                <div class="bottle-title-block">
+                    <span class="bottle-kicker">Atelier 3D • Bouteille Grolsch 500 ml</span>
+                    <h3 id="bottle-3d-title">Hydromel Sarrasin</h3>
+                    <p id="bottle-3d-meta">18% Alc./Vol. • Cuvée Sarrasin Noir</p>
+                </div>
+                <button type="button" class="bottle-close-btn" aria-label="Fermer la vue 3D" onclick="closeBottle3D()">&times;</button>
+            </div>
+
+            <!-- Sélecteur rapide des 6 cuvées -->
+            <div class="bottle-recipe-bar" id="bottle-recipe-bar" role="tablist" aria-label="Choisir une bouteille"></div>
+
+            <!-- Scène 3D WebGL (avec secours Canvas 2D) -->
+            <div class="bottle-stage-wrap" id="bottle-stage-wrap">
+                <div class="bottle-stage-glow" id="bottle-stage-glow" aria-hidden="true"></div>
+                <canvas id="bottle-3d-canvas"></canvas>
+                <div class="bottle-loading" id="bottle-loading">Façonnage du verre en cours...</div>
+                <div class="bottle-drag-hint" aria-hidden="true">↔ Glisser à 360° • Pincer / Molette pour zoomer • Double-clic : POP !</div>
+            </div>
+
+            <!-- Barre d'outils interactive -->
+            <div class="bottle-toolbar">
+                <button type="button" id="bottle-spin-btn" class="bottle-tool-btn active" onclick="toggleBottleAutoSpin()" title="Activer ou mettre en pause la rotation automatique">↻ Auto</button>
+                <button type="button" id="bottle-flip-btn" class="bottle-tool-btn wax-trigger" onclick="flipBottleSide()" title="Tourner entre l'étiquette Face et le Grimoire Dos">🔄 Voir le Dos</button>
+                <button type="button" id="bottle-pop-btn" class="bottle-tool-btn bottle-pop-btn wax-trigger" onclick="toggleBottlePop()" title="Ouvrir ou refermer le bouchon mécanique Grolsch">🍾 Déboucher</button>
+                <button type="button" id="bottle-glass-btn" class="bottle-tool-btn" onclick="cycleBottleGlass()" title="Changer la teinte du verre (Vert Grolsch / Cristal / Ambré)">🟢 Verre : Vert</button>
+                <button type="button" id="bottle-frost-btn" class="bottle-tool-btn" onclick="toggleBottleFrost()" title="Ajouter un effet de condensation glacée sur le verre">❄️ Givrée</button>
+                <button type="button" id="bottle-light-btn" class="bottle-tool-btn" onclick="cycleBottleLighting()" title="Changer l'éclairage studio 3D (Taverne / Boréal / Studio Or / Éclipse)">💡 Taverne</button>
+                <button type="button" id="bottle-label-focus-btn" class="bottle-tool-btn" onclick="toggleBottleLabelFocus()" title="Rapprocher la caméra pour lire l'étiquette de près">🔎 Lire</button>
+                <button type="button" id="bottle-photo-btn" class="bottle-tool-btn wax-trigger" onclick="captureBottle3DPhoto()" title="Capturer et télécharger une photo studio PNG de cette bouteille 3D">📸 Photo</button>
+                <button type="button" id="bottle-qr-btn" class="bottle-tool-btn wax-trigger" onclick="openQrFromBottle()" title="Afficher ou télécharger le QR Code pour cette bouteille">📲 QR</button>
+                <div class="bottle-zoom-group">
+                    <button type="button" class="bottle-tool-btn bottle-zoom-btn" onclick="zoomBottle3D(1)" aria-label="Zoomer" title="Zoomer">＋</button>
+                    <button type="button" class="bottle-tool-btn bottle-zoom-btn" onclick="zoomBottle3D(-1)" aria-label="Dézoomer" title="Dézoomer">－</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale QR Code Alchimique (Scannable & Téléchargeable PNG pour les bouteilles) -->
+    <div id="qr-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="QR Code de la Cuvée" onclick="closeQrModal()">
+        <div class="parchment-modal qr-panel" onclick="event.stopPropagation()">
+            <button type="button" class="modal-close-dark" aria-label="Fermer le QR Code" onclick="closeQrModal()">&times;</button>
+            <h3 id="qr-modal-title">QR Code Alchimique</h3>
+            <div class="divider">~ 📲 ~</div>
+            <p class="modal-intro" id="qr-modal-sub">Scannez avec un téléphone pour ouvrir directement cette cuvée dans le grimoire.</p>
+            <div class="qr-canvas-wrap">
+                <canvas id="qr-canvas" width="280" height="280" aria-label="Code QR scannable"></canvas>
+            </div>
+            <p class="qr-url-label" id="qr-url-label">https://www.hydroneal.ca/</p>
+            <div class="modal-actions">
+                <button type="button" class="btn-rune btn-small wax-trigger" onclick="downloadQrPng()">⬇️ Télécharger PNG</button>
+                <button type="button" class="btn-rune btn-small btn-secondary wax-trigger" onclick="shareCurrentQr()">📤 Partager</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Comparateur Alchimique (Duel 2 Cuvées + Pentagramme Radar) -->
+    <div id="compare-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Comparateur Alchimique de Cuvées" onclick="closeCompareModal()">
+        <div class="parchment-modal compare-panel" onclick="event.stopPropagation()">
+            <button type="button" class="modal-close-dark" aria-label="Fermer le comparateur" onclick="closeCompareModal()">&times;</button>
+            <h3>Comparateur d'Élixirs</h3>
+            <div class="divider">~ ⚔️ ~</div>
+            <p class="modal-intro">Comparez deux cuvées côte à côte pour choisir le flacon idéal pour votre table.</p>
+
+            <div class="compare-presets">
+                <button type="button" class="compare-preset-btn" onclick="applyComparePreset('nature','sarrasin')">🍯 Doux vs Corsé</button>
+                <button type="button" class="compare-preset-btn" onclick="applyComparePreset('cidre-baumier','sapin-baumier')">🌲 Duel Boréal</button>
+                <button type="button" class="compare-preset-btn" onclick="applyComparePreset('citron','skittle')">✨ Duel Acidulé</button>
+            </div>
+
+            <div class="compare-selectors">
+                <div class="compare-select-box side-a">
+                    <span class="compare-dot dot-a"></span>
+                    <select id="compare-select-a" class="raven-input" aria-label="Première cuvée"></select>
+                </div>
+                <span class="compare-vs" aria-hidden="true">VS</span>
+                <div class="compare-select-box side-b">
+                    <span class="compare-dot dot-b"></span>
+                    <select id="compare-select-b" class="raven-input" aria-label="Deuxième cuvée"></select>
+                </div>
+            </div>
+
+            <!-- Pentagramme Alchimique SVG (Radar 5 axes superposé) -->
+            <div class="compare-radar-wrap" id="compare-radar-wrap" aria-label="Graphique comparatif des 5 saveurs"></div>
+
+            <!-- Cartes comparatives côte à côte -->
+            <div class="compare-grid" id="compare-grid"></div>
+        </div>
+    </div>
+
     <!-- Décors : Luminaires Médiévaux Réalistes (Chandelles / Lanternes / Braseros) -->
 
     <!-- Luminaire left (3 modes : Chandelle / Lanterne / Brasero) -->
-    <div class="fixture-container fixture-left" id="fixture-left" aria-hidden="true">
+    <div class="fixture-container fixture-left interactive-fixture" id="fixture-left" role="button" tabindex="0" onclick="toggleFlame('left', event)" title="Cliquer pour souffler ou rallumer la flamme gauche" aria-label="Luminaire gauche : cliquer pour souffler ou rallumer">
         <div class="fixture-halo" id="halo-left"></div>
 
         <!-- MODE 1 : CHANDELLE D'ALCHIMISTE ULTRA-RÉALISTE -->
@@ -296,10 +515,42 @@
                 <ellipse cx="75" cy="270" rx="34" ry="5" fill="none" stroke="#9b7329" stroke-width="3"/>
             </svg>
         </div>
+        <!-- MODE 4 : LANTERNE LUNAIRE BORÉALE -->
+        <div class="fixture-variant variant-moonlight">
+            <canvas class="flame-canvas moonlight-flame-canvas" id="flame-canvas-moonlight-left" width="180" height="220"></canvas>
+            <svg class="fixture-svg moonlight-svg" viewBox="0 0 140 340" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="silverL" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#27313d"/>
+                        <stop offset="32%" stop-color="#8fa4ba"/>
+                        <stop offset="54%" stop-color="#dce9f5"/>
+                        <stop offset="78%" stop-color="#62758a"/>
+                        <stop offset="100%" stop-color="#1b232c"/>
+                    </linearGradient>
+                    <radialGradient id="moonCrystalL" cx="45%" cy="40%" r="58%">
+                        <stop offset="0%" stop-color="#f2fbff"/>
+                        <stop offset="40%" stop-color="#88d8f7"/>
+                        <stop offset="78%" stop-color="#2b6b9c"/>
+                        <stop offset="100%" stop-color="#122840"/>
+                    </radialGradient>
+                </defs>
+                <ellipse cx="70" cy="328" rx="46" ry="8" fill="rgba(0,0,0,0.72)"/>
+                <!-- Orbe de pierre de lune lévitant dans son berceau d'argent -->
+                <circle class="moon-orb-glow" cx="70" cy="144" r="24" fill="url(#moonCrystalL)" stroke="#b8e4fa" stroke-width="1.5"/>
+                <path d="M58,136 Q64,126 76,128" stroke="rgba(255,255,255,0.75)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                <!-- Croissant d'argent gravé -->
+                <path d="M36,158 C36,188 104,188 104,158 C96,174 44,174 36,158 Z" fill="url(#silverL)"/>
+                <circle cx="70" cy="144" r="38" fill="none" stroke="url(#silverL)" stroke-width="2" stroke-dasharray="4 4" opacity="0.72"/>
+                <!-- Pied sculpté en argent vieilli -->
+                <path d="M62,184 L78,184 L74,296 L66,296 Z" fill="url(#silverL)"/>
+                <ellipse cx="70" cy="224" rx="14" ry="5" fill="url(#silverL)"/>
+                <path d="M36,298 Q70,288 104,298 L112,320 Q70,332 28,320 Z" fill="url(#silverL)"/>
+            </svg>
+        </div>
     </div>
 
     <!-- Luminaire right (3 modes : Chandelle / Lanterne / Brasero) -->
-    <div class="fixture-container fixture-right" id="fixture-right" aria-hidden="true">
+    <div class="fixture-container fixture-right interactive-fixture" id="fixture-right" role="button" tabindex="0" onclick="toggleFlame('right', event)" title="Cliquer pour souffler ou rallumer la flamme droite" aria-label="Luminaire droit : cliquer pour souffler ou rallumer">
         <div class="fixture-halo" id="halo-right"></div>
 
         <!-- MODE 1 : CHANDELLE D'ALCHIMISTE ULTRA-RÉALISTE -->
@@ -465,6 +716,38 @@
                 <ellipse cx="75" cy="270" rx="34" ry="5" fill="none" stroke="#9b7329" stroke-width="3"/>
             </svg>
         </div>
+        <!-- MODE 4 : LANTERNE LUNAIRE BORÉALE -->
+        <div class="fixture-variant variant-moonlight">
+            <canvas class="flame-canvas moonlight-flame-canvas" id="flame-canvas-moonlight-right" width="180" height="220"></canvas>
+            <svg class="fixture-svg moonlight-svg" viewBox="0 0 140 340" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="silverR" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#27313d"/>
+                        <stop offset="32%" stop-color="#8fa4ba"/>
+                        <stop offset="54%" stop-color="#dce9f5"/>
+                        <stop offset="78%" stop-color="#62758a"/>
+                        <stop offset="100%" stop-color="#1b232c"/>
+                    </linearGradient>
+                    <radialGradient id="moonCrystalR" cx="45%" cy="40%" r="58%">
+                        <stop offset="0%" stop-color="#f2fbff"/>
+                        <stop offset="40%" stop-color="#88d8f7"/>
+                        <stop offset="78%" stop-color="#2b6b9c"/>
+                        <stop offset="100%" stop-color="#122840"/>
+                    </radialGradient>
+                </defs>
+                <ellipse cx="70" cy="328" rx="46" ry="8" fill="rgba(0,0,0,0.72)"/>
+                <!-- Orbe de pierre de lune lévitant dans son berceau d'argent -->
+                <circle class="moon-orb-glow" cx="70" cy="144" r="24" fill="url(#moonCrystalR)" stroke="#b8e4fa" stroke-width="1.5"/>
+                <path d="M58,136 Q64,126 76,128" stroke="rgba(255,255,255,0.75)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                <!-- Croissant d'argent gravé -->
+                <path d="M36,158 C36,188 104,188 104,158 C96,174 44,174 36,158 Z" fill="url(#silverR)"/>
+                <circle cx="70" cy="144" r="38" fill="none" stroke="url(#silverR)" stroke-width="2" stroke-dasharray="4 4" opacity="0.72"/>
+                <!-- Pied sculpté en argent vieilli -->
+                <path d="M62,184 L78,184 L74,296 L66,296 Z" fill="url(#silverR)"/>
+                <ellipse cx="70" cy="224" rx="14" ry="5" fill="url(#silverR)"/>
+                <path d="M36,298 Q70,288 104,298 L112,320 Q70,332 28,320 Z" fill="url(#silverR)"/>
+            </svg>
+        </div>
     </div>
 
     <!-- Audio SoundCloud -->
@@ -474,31 +757,57 @@
         width="1" height="1" scrolling="no" frameborder="0" allow="autoplay"
         style="position:fixed; top:-100px; left:-100px; opacity:0; pointer-events:none;"></iframe>
 
-    <!-- Contrôles flottants (3D & Audio) -->
-    <div class="floating-controls">
-        <button type="button" id="light-mode-btn" class="floating-btn active wax-trigger" onclick="cycleLightMode()" aria-label="Changer l'éclairage médiéval (Chandelles, Lanternes, Braseros)" title="Éclairage : Chandelles / Lanternes / Braseros">🕯️</button>
-        <button type="button" id="toggle-3d-btn" class="floating-btn active" onclick="toggle3DMode()" aria-label="Activer ou désactiver l'inclinaison 3D" title="Inclinaison 3D interactive">3D</button>
-        <button type="button" id="audio-btn" class="floating-btn" onclick="toggleAudio()" aria-label="Activer ou couper le son" title="Ambiance sonore">🔇</button>
+    <!-- Contrôles flottants (Desktop droite / Mobile barre inférieure ergonomique) -->
+    <div class="floating-controls" role="toolbar" aria-label="Outils rapides du grimoire">
+        <button type="button" id="bottle-fab-btn" class="floating-btn wax-trigger" onclick="openBottle3D()" aria-label="Voir les bouteilles Grolsch en 3D" title="Bouteilles Grolsch 3D à 360° (touche B)">
+            <span class="fb-icon">🍾</span><span class="fb-label">3D</span>
+        </button>
+        <button type="button" id="light-mode-btn" class="floating-btn active wax-trigger" onclick="cycleLightMode()" aria-label="Changer l'ambiance lumineuse (Chandelles, Lanternes, Braseros, Clair de Lune)" title="Ambiance lumineuse (touche L)">
+            <span class="fb-icon" id="light-mode-icon">🕯️</span><span class="fb-label">Feu</span>
+        </button>
+        <button type="button" id="focus-mode-btn" class="floating-btn" onclick="toggleFocusMode()" aria-label="Activer le mode lecture immersive" title="Mode Lecture Focus (touche F)">
+            <span class="fb-icon">⛶</span><span class="fb-label">Focus</span>
+        </button>
+        <button type="button" id="toggle-3d-btn" class="floating-btn active desktop-only-btn" onclick="toggle3DMode()" aria-label="Activer ou désactiver l'inclinaison 3D" title="Inclinaison 3D interactive">
+            <span class="fb-icon">3D</span><span class="fb-label">Tilt</span>
+        </button>
+        <button type="button" id="audio-btn" class="floating-btn" onclick="toggleAudio()" aria-label="Activer ou couper le son" title="Ambiance sonore">
+            <span class="fb-icon" id="audio-btn-icon">🔇</span><span class="fb-label">Son</span>
+        </button>
     </div>
 
     <!-- En-tête -->
     <header class="title-wrapper">
         <div class="header-crest">
+            <button type="button" class="mobile-hearth-btn" id="mobile-flame-btn-left" onclick="toggleFlame('left', event)" title="Souffler ou rallumer la flamme gauche" aria-label="Flamme gauche">
+                <canvas class="mobile-flame-canvas" id="mobile-flame-left" width="60" height="72"></canvas>
+            </button>
             <img src="images/seals/icone-loup.webp" alt="" class="header-seal" aria-hidden="true" width="52" height="52">
+            <button type="button" class="mobile-hearth-btn" id="mobile-flame-btn-right" onclick="toggleFlame('right', event)" title="Souffler ou rallumer la flamme droite" aria-label="Flamme droite">
+                <canvas class="mobile-flame-canvas" id="mobile-flame-right" width="60" height="72"></canvas>
+            </button>
         </div>
         <h1 class="main-title">HydroNeal</h1>
         <h3 class="sub-title">Brassé dans l'ombre, partagé dans la lumière</h3>
+        <div class="header-filigree" aria-hidden="true"><span></span><i>✦</i><span></span></div>
     </header>
 
     <!-- Scène 3D du Grimoire -->
     <main class="book-section" id="book-stage">
         <div class="book-3d-stage">
             <div class="book-3d-rig is-closed-front" id="book-3d-rig">
-                <!-- Ombre 3D sur la table en chêne -->
+                <!-- Ombres 3D réalistes multicouches (contact + portée directionnelle) -->
                 <div class="book-floor-shadow" aria-hidden="true"></div>
+                <div class="book-contact-shadow" aria-hidden="true"></div>
 
-                <!-- Coque 3D : Épaisseurs dynamiques, reliure et lumière de bougie -->
+                <!-- Coque 3D : Plats cuir rigides, ferrures laiton, piles dynamiques & lumière vivante -->
                 <div class="book-3d-shell" id="book-3d-shell">
+                    <div class="book-leather-board" aria-hidden="true">
+                        <span class="brass-clasp clasp-tl"></span>
+                        <span class="brass-clasp clasp-tr"></span>
+                        <span class="brass-clasp clasp-bl"></span>
+                        <span class="brass-clasp clasp-br"></span>
+                    </div>
                     <div class="book-thickness-left" id="stack-left" aria-hidden="true"></div>
                     <div class="book-thickness-right" id="stack-right" aria-hidden="true"></div>
                     <div class="book-thickness-bottom" aria-hidden="true"></div>
@@ -509,6 +818,7 @@
                         <div class="book-fire-right"></div>
                         <div class="book-fire-rim"></div>
                     </div>
+                    <div class="book-flip-sheen" id="book-flip-sheen" aria-hidden="true"></div>
                     <div class="book-specular" id="book-specular" aria-hidden="true"></div>
 
                     <!-- Le Grimoire (pages cuvées injectées dynamiquement depuis data.js) -->
@@ -591,6 +901,7 @@
                                     <h2>Grimoire des Saveurs</h2>
                                     <p class="subtitle-note">Choisissez une fiole ou tournez la page pour explorer chaque cuvée.</p>
                                     <div class="elixir-index-grid" id="elixir-index-grid"></div>
+                                    <button type="button" class="btn-rune btn-small interactive-el wax-trigger index-compare-btn" onclick="openCompareModal()">⚔️ Comparer 2 Cuvées</button>
                                 </div>
                                 <div class="page-footer-bar">
                                     <img src="images/seals/icone-grimoire.webp" alt="Sceau Grimoire" class="corner-seal" loading="lazy" decoding="async">
@@ -655,6 +966,7 @@
                                 <div class="page-body">
                                     <h2>Carnet de Dégustation</h2>
                                     <p class="subtitle-note">Scellez votre avis sur une cuvée goûtée et partagez votre carte résumé.</p>
+                                    <div class="gb-stats-bar" id="gb-stats-bar" aria-live="polite"></div>
 
                                     <form id="guestbook-form" class="guestbook-form interactive-el" onsubmit="saveGuestbookEntry(event)">
                                         <div class="gb-row-2">
@@ -675,8 +987,9 @@
                                         <input type="text" id="gb-comment" class="gb-input" placeholder="Note de dégustation courte (ex: parfait sur du bleu !)" required maxlength="140" autocomplete="off">
 
                                         <div class="gb-actions">
-                                            <button type="submit" class="btn-rune btn-small wax-trigger">Sceller dans le Carnet</button>
-                                            <button type="button" class="btn-rune btn-small btn-secondary wax-trigger" onclick="copyGuestbookSummary()">📋 Copier le résumé</button>
+                                            <button type="submit" class="btn-rune btn-small wax-trigger">Sceller</button>
+                                            <button type="button" class="btn-rune btn-small btn-secondary wax-trigger" onclick="copyGuestbookSummary()">📋 Copier</button>
+                                            <button type="button" class="btn-rune btn-small btn-secondary wax-trigger" onclick="exportTastingCardPng()" title="Télécharger une belle carte parchemin PNG à partager">🖼️ Carte PNG</button>
                                         </div>
                                     </form>
 
@@ -908,8 +1221,9 @@
                         <div class="page" data-section="service" data-toc-title="Service & Liens Directs">
                             <div class="page-content">
                                 <div class="page-body">
-                                    <h2>Guide de Service</h2>
-                                    <p class="subtitle-note">Températures idéales &amp; liens directs par bouteille (idéal pour QR code).</p>
+                                    <h2>Accords &amp; Service</h2>
+                                    <p class="subtitle-note">Choisissez ce qui est sur la table pour illuminer les cuvées idéales :</p>
+                                    <div class="pairing-filters interactive-el" id="pairing-filters" role="tablist" aria-label="Accordeur mets et élixirs"></div>
                                     <div class="service-table" id="service-table"></div>
                                 </div>
                                 <div class="page-footer-bar">
@@ -979,6 +1293,14 @@
             </button>
             <button type="button" id="next-btn" class="nav-btn wax-trigger" onclick="nextPage()" aria-label="Page suivante">Suivant ❯</button>
         </nav>
+
+        <!-- Barre de progression de lecture du grimoire -->
+        <div class="grimoire-progress-wrap" aria-hidden="true">
+            <div class="grimoire-progress-track">
+                <div class="grimoire-progress-fill" id="grimoire-progress-fill"></div>
+            </div>
+            <span class="grimoire-progress-label" id="grimoire-progress-label">Couverture • Chapitre I</span>
+        </div>
     </main>
 
     <!-- Footer Complet (100% boutons dynamiques et fonctionnels) -->
@@ -998,6 +1320,8 @@
             </div>
             <div class="footer-col">
                 <h4>Expériences</h4>
+                <button type="button" class="footer-link" onclick="openBottle3D()">🍾 Bouteilles Grolsch 3D (360°)</button>
+                <button type="button" class="footer-link" onclick="openCompareModal()">⚔️ Comparateur d'Élixirs</button>
                 <button type="button" class="footer-link" data-jump-section="cave">🕯️ La Cave de l'Alchimiste</button>
                 <button type="button" class="footer-link" data-jump-section="oracle">🔮 L'Oracle des Élixirs</button>
                 <button type="button" class="footer-link" data-jump-section="carnet">✍️ Carnet de Dégustation</button>

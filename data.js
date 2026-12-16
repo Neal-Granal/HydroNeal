@@ -10,10 +10,24 @@ window.HYDRONEAL_DATA = {
     contactEmail: "contact@hydroneal.ca",
     backendUrl: "https://backend-hydroneal.onrender.com/generate",
 
+    pairingCategories: [
+        { id: "all", label: "✨ Tous" },
+        { id: "bleu", label: "🧀 Fromages forts" },
+        { id: "raclette", label: "🫕 Raclette / Tomme" },
+        { id: "mer", label: "🦞 Fruits de mer" },
+        { id: "chocolat", label: "🍫 Chocolat noir" },
+        { id: "brie", label: "🍯 Brie / Dessert" },
+        { id: "gibier", label: "🍖 Gibier / Feu" },
+        { id: "jeux", label: "🎲 Apéro / Jeux" }
+    ],
+
     // --- LES CUVÉES DU GRIMOIRE ---
     recipes: [
         {
             id: "nature",
+            radar: { douceur: 78, puissance: 64, fraicheur: 62, caractere: 60, originalite: 55 },
+            liquidColor: "#e29d18", liquidEmissive: "#6b4104",
+            pairingTags: ["brie", "jeux", "raclette"],
             shortName: "Hydromel Nature",
             icon: "🍯",
             name: "Hydromel Nature",
@@ -50,6 +64,9 @@ window.HYDRONEAL_DATA = {
         },
         {
             id: "sarrasin",
+            radar: { douceur: 64, puissance: 96, fraicheur: 36, caractere: 98, originalite: 76 },
+            liquidColor: "#3e1608", liquidEmissive: "#260b03",
+            pairingTags: ["bleu", "chocolat", "gibier"],
             shortName: "Hydromel Sarrasin",
             icon: "🌑",
             name: "Hydromel Sarrasin",
@@ -86,6 +103,9 @@ window.HYDRONEAL_DATA = {
         },
         {
             id: "cidre-baumier",
+            radar: { douceur: 44, puissance: 42, fraicheur: 96, caractere: 78, originalite: 82 },
+            liquidColor: "#c4be44", liquidEmissive: "#3b4810",
+            pairingTags: ["raclette", "gibier", "jeux"],
             shortName: "Cidre Baumier",
             icon: "🌲",
             name: "Cidre Baumier",
@@ -122,6 +142,9 @@ window.HYDRONEAL_DATA = {
         },
         {
             id: "citron",
+            radar: { douceur: 58, puissance: 66, fraicheur: 94, caractere: 74, originalite: 84 },
+            liquidColor: "#f2c616", liquidEmissive: "#694f04",
+            pairingTags: ["mer", "jeux"],
             shortName: "Élixir Citron",
             icon: "☀️",
             name: "Élixir Citron",
@@ -158,6 +181,9 @@ window.HYDRONEAL_DATA = {
         },
         {
             id: "sapin-baumier",
+            radar: { douceur: 54, puissance: 96, fraicheur: 72, caractere: 95, originalite: 92 },
+            liquidColor: "#2e824d", liquidEmissive: "#0f3d23",
+            pairingTags: ["bleu", "chocolat", "gibier"],
             shortName: "Élixir Sapin Baumier",
             icon: "🌿",
             name: "Élixir Sapin Baumier",
@@ -194,6 +220,9 @@ window.HYDRONEAL_DATA = {
         },
         {
             id: "skittle",
+            radar: { douceur: 86, puissance: 64, fraicheur: 74, caractere: 70, originalite: 100 },
+            liquidColor: "#8f2eb0", liquidEmissive: "#3e0e59",
+            pairingTags: ["jeux", "brie"],
             shortName: "Potion Skittle",
             icon: "🌈",
             name: "Potion Skittle",

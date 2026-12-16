@@ -1,16 +1,20 @@
 {
-  "name": "HydroNeal - Le Grimoire",
+  "id": "/",
+  "name": "HydroNeal – Le Grimoire de l'Alchimiste",
   "short_name": "HydroNeal",
+  "description": "Grimoire 3D d'alchimie et fermentations boréales : 6 cuvées, bouteille Grolsch 3D, Oracle, Comparateur et Carnet de Dégustation.",
   "start_url": "/index.html",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#0e0805",
   "theme_color": "#140c07",
-  "orientation": "portrait",
+  "orientation": "any",
   "icons": [
     {
       "src": "images/seals/favicon-loup.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
