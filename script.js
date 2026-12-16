@@ -1,55 +1,23 @@
-// --- CONFIGURATION ---
-const BACKEND_URL = "https://backend-hydroneal.onrender.com/generate";
+/* ==========================================================================
+   HYDRONEAL — MOTEUR INTERACTIF v6
+   (Pages dynamiques data.js, 3D dynamique, Oracle, Cave, Carnet, QA-safe)
+   ========================================================================== */
+
+const DATA = window.HYDRONEAL_DATA || {
+    siteUrl: "https://www.hydroneal.ca/",
+    contactEmail: "contact@hydroneal.ca",
+    backendUrl: "https://backend-hydroneal.onrender.com/generate",
+    recipes: [],
+    cellarExperiments: [],
+    oracleQuestions: [],
+    fallbackRumors: [],
+    meuteTitles: [],
+    defaultGuestbookEntries: []
+};
+
 const BACKEND_TIMEOUT_MS = 12000;
-const TYPING_SPEED = 24;
-const CONTACT_EMAIL = "contact@hydroneal.ca";
-
-// Chapitres pour le Sommaire (20 pages équilibrées : 0..19)
-const CHAPTERS = [
-    { title: "Couverture du Grimoire", page: 0, roman: "—" },
-    { title: "Ex Libris & Garde", page: 1, roman: "I" },
-    { title: "L'Alchimiste Sauvage", page: 2, roman: "II" },
-    { title: "Le Rituel Interdit", page: 3, roman: "III" },
-    { title: "Index des 6 Cuvées", page: 4, roman: "IV" },
-    { title: "🍯 Hydromel Nature (12%)", page: 5, roman: "V" },
-    { title: "🌑 Hydromel Sarrasin (18%)", page: 6, roman: "VI" },
-    { title: "🌲 Cidre Baumier (7%)", page: 7, roman: "VII" },
-    { title: "☀️ Élixir Citron (12%)", page: 8, roman: "VIII" },
-    { title: "🌿 Élixir Sapin Baumier (18%)", page: 9, roman: "IX" },
-    { title: "🌈 Potion Skittle (12%)", page: 10, roman: "X" },
-    { title: "Rumeurs de la Taverne", page: 11, roman: "XI" },
-    { title: "Le Creuset des Légendes", page: 12, roman: "XII" },
-    { title: "Le Bestiaire", page: 13, roman: "XIII" },
-    { title: "Le Code de la Meute", page: 14, roman: "XIV" },
-    { title: "Foire Aux Quêtes (FAQ)", page: 15, roman: "XV" },
-    { title: "Sceau Runique", page: 16, roman: "XVI" },
-    { title: "La Carte du Royaume", page: 17, roman: "XVII" },
-    { title: "Le Serment & Fin", page: 18, roman: "XVIII" }
-];
-
-// Banque locale de secours (si Render dort ou est hors-ligne)
-const FALLBACK_RUMORS = [
-    { citation: "J'ai bu un verre d'Hydromel Sarrasin à 18% avant d'affronter un dragon : le dragon m'a demandé la recette.", auteur: "- Borin Barbe-de-Fer, Forgeron" },
-    { citation: "Une gorgée de Potion Skittle et mon luth s'est mis à lancer des étincelles arc-en-ciel.", auteur: "- Elindor, Barde vagabond" },
-    { citation: "L'Élixir Sapin Baumier sent tellement la forêt qu'un orignal a frappé à la porte de la taverne.", auteur: "- Astrid de la Toundra, Chasseresse" },
-    { citation: "J'ai troqué trois fioles de mana contre un flacon d'Élixir Citron. Meilleur marché du siècle.", auteur: "- Archimage Thalos, Érudit" },
-    { citation: "Le Cidre Baumier est si vif qu'il réveillerait un golem de pierre en plein janvier.", auteur: "- Mira la Silencieuse, Voleuse" },
-    { citation: "On dit que Neal négocie l'Hydromel Nature directement avec la reine des abeilles sous la pleine lune.", auteur: "- Frère Aldric, Moine copiste" },
-    { citation: "Un gobelin a tenté de voler un fût dans la cave. Il a fini par nettoyer toute la taverne en chantant.", auteur: "- Grog, Aubergiste" }
-];
-
-const MEUTE_TITLES = [
-    "Gardien du Fût Boréal",
-    "Chuchoteur de Levures",
-    "Porteur de Corne d'Or",
-    "Veilleur de la Lune Rouge",
-    "Éclaireur du Sarrasin Noir",
-    "Maître des Ferments Anciens",
-    "Barde de la Taverne Souterraine",
-    "Alchimiste des Résines",
-    "Écuyer du Loup de Fer",
-    "Chimiste de l'Arc-en-Ciel"
-];
+const TYPING_SPEED = 22;
+const GUESTBOOK_KEY = "hydroneal_guestbook_v6";
 
 let pageFlip = null;
 let scWidget = null;
@@ -58,32 +26,390 @@ let audioCtx = null;
 let is3DEnabled = true;
 let isDraggingPage = false;
 let lastRumorIdx = -1;
+let pageIndexMap = {}; // section/recipeId -> pageIndex
+let chaptersList = [];
 const activeTypeTimers = {};
 
-// État de l'inclinaison 3D lissée
+// État de l'Oracle (3 questions)
+const oracleState = { step: 0, answers: [] };
+
+// État du Carnet de Dégustation
+let currentRating = 5;
+let currentCellarFilter = "all";
+
+// Inclinaison 3D lissée
 const tiltState = { targetX: 2.5, targetY: 0, curX: 2.5, curY: 0, glowX: 50, glowY: 32 };
 
 // --- INITIALISATION ---
-document.addEventListener('DOMContentLoaded', () => {
-    initMagicCanvas();
+document.addEventListener("DOMContentLoaded", () => {
+    buildDynamicBookContent();
     initBook();
+    initMagicCanvas();
     init3DParallax();
+    initLabel3DTilt();
+    initDelegatedEvents();
     initToc();
+    initCellar();
+    initOracle();
+    initGuestbook();
+    initServiceGuide();
     initRunes();
     initInputs();
     initKeyboard();
     initSoundCloud();
+    handleInitialHash();
+    window.addEventListener("hashchange", handleInitialHash);
 });
 
-// --- MOTEUR DE PARTICULES CANVAS 2D (BRAISES, POUSSIÈRES D'OR & ÉCLATS) ---
+// --- UTILITAIRE ROMAIN ---
+function toRoman(num) {
+    if (num <= 0) return "—";
+    const pairs = [
+        [100, "C"], [90, "XC"], [50, "L"], [40, "XL"],
+        [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]
+    ];
+    let n = num;
+    let out = "";
+    for (const [val, sym] of pairs) {
+        while (n >= val) { out += sym; n -= val; }
+    }
+    return out;
+}
+
+// ==========================================================================
+// 1. CONSTRUCTION DYNAMIQUE DES CUVÉES, INDEX, FOOTER & NUMÉROTATION
+// ==========================================================================
+function buildDynamicBookContent() {
+    const bookEl = document.getElementById("book");
+    const anchor = document.getElementById("dynamic-recipes-anchor");
+    const recipes = DATA.recipes || [];
+
+    // 1. Mettre à jour le libellé d'édition
+    const editionLabel = document.getElementById("edition-label");
+    if (editionLabel) {
+        editionLabel.textContent = `Grimoire Complet — ${recipes.length} Cuvées`;
+    }
+
+    // 2. Injecter les pages cuvées à l'emplacement de l'ancre
+    if (bookEl && anchor) {
+        const frag = document.createDocumentFragment();
+
+        recipes.forEach((recipe, idx) => {
+            const pageDiv = document.createElement("div");
+            pageDiv.className = "page recipe-page";
+            pageDiv.dataset.section = recipe.id;
+            pageDiv.dataset.recipeId = recipe.id;
+            pageDiv.dataset.tocTitle = `${recipe.icon} ${recipe.name} (${recipe.abv.split(" ")[0]})`;
+
+            const contentDiv = document.createElement("div");
+            contentDiv.className = "page-content recipe-themed";
+            contentDiv.style.setProperty("--elixir-accent", recipe.color);
+            contentDiv.style.setProperty("--elixir-soft", recipe.colorSoft);
+
+            const bodyDiv = document.createElement("div");
+            bodyDiv.className = "page-body";
+
+            // Kicker + Titre
+            const kicker = document.createElement("div");
+            kicker.className = "recipe-kicker";
+            kicker.textContent = `Cuvée ${idx + 1} / ${recipes.length}`;
+
+            const h2 = document.createElement("h2");
+            h2.className = "recipe-heading";
+            h2.textContent = recipe.name;
+
+            // Étiquettes Face & Dos
+            const labelsRow = document.createElement("div");
+            labelsRow.className = "labels-row";
+
+            const makeLabelFrame = (src, sideLabel) => {
+                const frame = document.createElement("div");
+                frame.className = "label-frame interactive-el zoomable";
+                frame.dataset.zoomSrc = src;
+                frame.dataset.zoomCaption = `Étiquette ${sideLabel} — ${recipe.name} (${recipe.abv} • ${recipe.vol})`;
+
+                const img = document.createElement("img");
+                img.src = src;
+                img.alt = `Étiquette ${sideLabel} — ${recipe.name}`;
+                img.className = "label-img";
+                img.loading = "lazy";
+                img.decoding = "async";
+
+                const badge = document.createElement("span");
+                badge.className = "zoom-badge";
+                badge.textContent = `🔍 ${sideLabel}`;
+
+                frame.append(img, badge);
+                return frame;
+            };
+
+            labelsRow.append(
+                makeLabelFrame(recipe.frontImg, "Face"),
+                makeLabelFrame(recipe.backImg, "Dos")
+            );
+
+            // Sous-titre & badge ABV
+            const headerDiv = document.createElement("div");
+            headerDiv.className = "cuvee-header";
+            const subP = document.createElement("p");
+            subP.className = "cuvee-subtitle";
+            subP.textContent = `${recipe.icon} ${recipe.subtitle}`;
+            const metaSpan = document.createElement("span");
+            metaSpan.className = "cuvee-badge";
+            metaSpan.textContent = `${recipe.abv} • ${recipe.vol}`;
+            headerDiv.append(subP, metaSpan);
+
+            // Onglets Dégustation / Accords
+            const tabsDiv = document.createElement("div");
+            tabsDiv.className = "taste-tabs interactive-el";
+            tabsDiv.setAttribute("role", "tablist");
+
+            const btnNotes = document.createElement("button");
+            btnNotes.type = "button";
+            btnNotes.className = "taste-tab active";
+            btnNotes.dataset.tabTarget = "notes";
+            btnNotes.setAttribute("role", "tab");
+            btnNotes.setAttribute("aria-selected", "true");
+            btnNotes.textContent = "Dégustation";
+
+            const btnPairings = document.createElement("button");
+            btnPairings.type = "button";
+            btnPairings.className = "taste-tab";
+            btnPairings.dataset.tabTarget = "pairings";
+            btnPairings.setAttribute("role", "tab");
+            btnPairings.setAttribute("aria-selected", "false");
+            btnPairings.textContent = "Accords & Alchimie";
+
+            tabsDiv.append(btnNotes, btnPairings);
+
+            // Panel Notes + Stats
+            const panelNotes = document.createElement("div");
+            panelNotes.className = "taste-panel active";
+            panelNotes.dataset.panel = "notes";
+
+            const ulNotes = document.createElement("ul");
+            ulNotes.className = "flavor-list";
+            recipe.tasting.forEach(t => {
+                const li = document.createElement("li");
+                const sp = document.createElement("span");
+                sp.className = "tag";
+                sp.textContent = t.tag + " ";
+                li.append(sp, document.createTextNode(t.text));
+                ulNotes.appendChild(li);
+            });
+
+            const statsDiv = document.createElement("div");
+            statsDiv.className = "stat-bars";
+            recipe.stats.forEach(s => {
+                const row = document.createElement("div");
+                row.className = "stat-row";
+                const lbl = document.createElement("span");
+                lbl.textContent = s.label;
+                const track = document.createElement("div");
+                track.className = "stat-track";
+                const fill = document.createElement("div");
+                fill.className = "stat-fill";
+                fill.dataset.width = `${s.value}%`;
+                fill.style.width = `${s.value}%`;
+                track.appendChild(fill);
+                row.append(lbl, track);
+                statsDiv.appendChild(row);
+            });
+            panelNotes.append(ulNotes, statsDiv);
+
+            // Panel Accords
+            const panelPairings = document.createElement("div");
+            panelPairings.className = "taste-panel";
+            panelPairings.dataset.panel = "pairings";
+
+            const ulPairings = document.createElement("ul");
+            ulPairings.className = "flavor-list";
+            recipe.pairings.forEach(p => {
+                const li = document.createElement("li");
+                const sp = document.createElement("span");
+                sp.className = "tag";
+                sp.textContent = p.tag + " ";
+                li.append(sp, document.createTextNode(p.text));
+                ulPairings.appendChild(li);
+            });
+
+            const qP = document.createElement("p");
+            qP.className = "taste-quote";
+            qP.textContent = recipe.quote;
+            panelPairings.append(ulPairings, qP);
+
+            bodyDiv.append(kicker, h2, labelsRow, headerDiv, tabsDiv, panelNotes, panelPairings);
+
+            // Footer de page (aligné automatiquement gauche/droite ensuite)
+            const footerBar = document.createElement("div");
+            footerBar.className = "page-footer-bar";
+            const sealImg = document.createElement("img");
+            sealImg.src = recipe.sealImg || "images/seals/icone-loup.webp";
+            sealImg.alt = "Sceau";
+            sealImg.className = "corner-seal";
+            sealImg.loading = "lazy";
+            sealImg.decoding = "async";
+            const numSpan = document.createElement("span");
+            numSpan.className = "page-num";
+            footerBar.append(sealImg, numSpan);
+
+            contentDiv.append(bodyDiv, footerBar);
+            pageDiv.appendChild(contentDiv);
+            frag.appendChild(pageDiv);
+        });
+
+        anchor.replaceWith(frag);
+
+        // Si le nombre total de pages est impair (ex: 7 cuvées), insérer une page de notes avant la couverture arrière
+        const allPagesNow = bookEl.querySelectorAll(":scope > .page");
+        if (allPagesNow.length % 2 !== 0) {
+            const backCover = bookEl.querySelector(".page--cover-back");
+            const spacer = document.createElement("div");
+            spacer.className = "page";
+            spacer.dataset.section = "notes-alchimiste";
+            spacer.dataset.tocTitle = "Notes de l'Alchimiste";
+            spacer.innerHTML = `
+                <div class="page-content">
+                    <div class="page-body inside-cover-body">
+                        <h2>Notes de l'Alchimiste</h2>
+                        <div class="divider">~ ❦ ~</div>
+                        <p class="subtitle-note">« Une page encore vierge attend la prochaine fermentation secrète... »</p>
+                    </div>
+                    <div class="page-footer-bar">
+                        <img src="images/seals/icone-alchimie.webp" alt="Sceau Alchimie" class="corner-seal" loading="lazy" decoding="async">
+                        <span class="page-num"></span>
+                    </div>
+                </div>`;
+            if (backCover) bookEl.insertBefore(spacer, backCover);
+            else bookEl.appendChild(spacer);
+        }
+    }
+
+    // 3. Indexer TOUTES les pages, appliquer page--left / page--right & chiffres romains
+    pageIndexMap = {};
+    chaptersList = [];
+    const finalPages = Array.from(document.querySelectorAll("#book > .page"));
+
+    finalPages.forEach((p, idx) => {
+        const section = p.dataset.section;
+        if (section) pageIndexMap[section] = idx;
+
+        const isFront = p.classList.contains("page--cover-front");
+        const isBack = p.classList.contains("page--cover-back");
+
+        if (!isFront && !isBack) {
+            p.classList.remove("page--left", "page--right");
+            p.classList.add(idx % 2 === 1 ? "page--left" : "page--right");
+
+            const numEl = p.querySelector(".page-num");
+            if (numEl) numEl.textContent = toRoman(idx);
+        }
+
+        const tocTitle = p.dataset.tocTitle;
+        if (tocTitle) {
+            chaptersList.push({
+                title: tocTitle,
+                page: idx,
+                roman: isFront ? "—" : toRoman(idx)
+            });
+        }
+    });
+
+    // 4. Remplir la grille d'Index des Cuvées (Page IV)
+    const indexGrid = document.getElementById("elixir-index-grid");
+    if (indexGrid) {
+        indexGrid.innerHTML = "";
+        recipes.forEach(r => {
+            const pIdx = pageIndexMap[r.id];
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "elixir-index-card interactive-el wax-trigger";
+            btn.style.setProperty("--card-color", r.color);
+            btn.dataset.jumpSection = r.id;
+
+            const thumb = document.createElement("img");
+            thumb.src = r.frontImg;
+            thumb.alt = r.name;
+            thumb.className = "index-thumb";
+            thumb.loading = "lazy";
+            thumb.decoding = "async";
+
+            const info = document.createElement("div");
+            info.className = "index-card-info";
+
+            const nm = document.createElement("span");
+            nm.className = "index-card-name";
+            nm.textContent = `${r.icon} ${r.name}`;
+
+            const sb = document.createElement("span");
+            sb.className = "index-card-sub";
+            sb.textContent = r.subtitle;
+
+            const mt = document.createElement("span");
+            mt.className = "index-card-meta";
+            mt.textContent = `${r.abv} • Page ${toRoman(pIdx)}`;
+
+            info.append(nm, sb, mt);
+            btn.append(thumb, info);
+            indexGrid.appendChild(btn);
+        });
+    }
+
+    // 5. Remplir les listes de cuvées dans le Footer, Contact & Carnet
+    const footerCol = document.getElementById("footer-recipes-col");
+    if (footerCol) {
+        footerCol.innerHTML = "";
+        recipes.forEach(r => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "footer-link";
+            b.dataset.jumpSection = r.id;
+            b.textContent = `${r.icon} ${r.name} (${r.abv.split(" ")[0]})`;
+            footerCol.appendChild(b);
+        });
+    }
+
+    const ravenSelect = document.getElementById("raven-cuvee");
+    if (ravenSelect) {
+        ravenSelect.innerHTML = "";
+        const optGen = document.createElement("option");
+        optGen.value = "Général / Dégustation";
+        optGen.textContent = "Général / Dégustation";
+        ravenSelect.appendChild(optGen);
+        recipes.forEach(r => {
+            const opt = document.createElement("option");
+            opt.value = `${r.name} (${r.abv.split(" ")[0]})`;
+            opt.textContent = `${r.icon} ${r.name} (${r.abv.split(" ")[0]})`;
+            ravenSelect.appendChild(opt);
+        });
+    }
+
+    const gbSelect = document.getElementById("gb-recipe");
+    if (gbSelect) {
+        gbSelect.innerHTML = "";
+        recipes.forEach(r => {
+            const opt = document.createElement("option");
+            opt.value = r.id;
+            opt.textContent = `${r.icon} ${r.shortName}`;
+            gbSelect.appendChild(opt);
+        });
+    }
+}
+
+// ==========================================================================
+// 2. MOTEUR DE PARTICULES CANVAS 2D (60 FPS + AUTO-PAUSE)
+// ==========================================================================
 const particles = [];
 let magicCanvas = null;
 let magicCtx = null;
+let canvasRaf = null;
+let canvasPaused = false;
 
 function initMagicCanvas() {
-    magicCanvas = document.getElementById('magic-canvas');
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    magicCanvas = document.getElementById("magic-canvas");
     if (!magicCanvas) return;
-    magicCtx = magicCanvas.getContext('2d');
+    magicCtx = magicCanvas.getContext("2d");
     if (!magicCtx) return;
 
     function resize() {
@@ -91,61 +417,83 @@ function initMagicCanvas() {
         magicCanvas.height = window.innerHeight;
     }
     resize();
-    window.addEventListener('resize', resize);
+    window.addEventListener("resize", resize);
 
-    const baseCount = window.innerWidth < 768 ? 22 : 46;
+    const baseCount = window.innerWidth < 768 ? 18 : 42;
     for (let i = 0; i < baseCount; i++) {
         particles.push(createAmbientMote(true));
     }
 
-    requestAnimationFrame(tickParticles);
+    document.addEventListener("visibilitychange", () => {
+        canvasPaused = document.hidden;
+        if (!canvasPaused && !canvasRaf) {
+            canvasRaf = requestAnimationFrame(tickParticles);
+        }
+    });
+
+    canvasRaf = requestAnimationFrame(tickParticles);
 }
 
 function createAmbientMote(randomY = false) {
     const isEmber = Math.random() < 0.35;
     return {
-        kind: 'ambient',
+        kind: "ambient",
         x: Math.random() * (magicCanvas?.width || window.innerWidth),
         y: randomY ? Math.random() * (magicCanvas?.height || window.innerHeight) : (magicCanvas?.height || window.innerHeight) + 12,
-        vx: (Math.random() - 0.5) * 0.35,
-        vy: -(Math.random() * 0.45 + 0.18),
-        r: isEmber ? (Math.random() * 2.2 + 1.2) : (Math.random() * 1.8 + 0.7),
-        alpha: Math.random() * 0.5 + 0.2,
+        vx: (Math.random() - 0.5) * 0.34,
+        vy: -(Math.random() * 0.44 + 0.16),
+        r: isEmber ? (Math.random() * 2.1 + 1.1) : (Math.random() * 1.7 + 0.7),
+        alpha: Math.random() * 0.48 + 0.2,
         phase: Math.random() * Math.PI * 2,
-        color: isEmber ? '#ff9d2e' : '#f2d488'
+        color: isEmber ? "#ff9d2e" : "#f2d488"
     };
 }
 
-function spawnMagicBurst(x, y, color = '#f0d283', count = 24) {
-    if (!magicCanvas) return;
-    const cx = typeof x === 'number' ? x : magicCanvas.width / 2;
-    const cy = typeof y === 'number' ? y : magicCanvas.height / 2;
+function spawnMagicBurst(x, y, color = "#f0d283", count = 22) {
+    if (!magicCanvas || canvasPaused) return;
+    const cx = typeof x === "number" ? x : magicCanvas.width / 2;
+    const cy = typeof y === "number" ? y : magicCanvas.height / 2;
     for (let i = 0; i < count; i++) {
         const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
-        const speed = Math.random() * 3.4 + 1.2;
+        const speed = Math.random() * 3.2 + 1.1;
         particles.push({
-            kind: 'burst',
+            kind: "burst",
             x: cx,
             y: cy,
             vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed - 0.6,
-            r: Math.random() * 2.6 + 1.2,
+            vy: Math.sin(angle) * speed - 0.5,
+            r: Math.random() * 2.4 + 1.1,
             alpha: 1,
-            decay: Math.random() * 0.022 + 0.015,
-            color: i % 3 === 0 ? '#fff6d6' : color
+            decay: Math.random() * 0.024 + 0.016,
+            color: i % 3 === 0 ? "#fff6d6" : color
         });
     }
 }
 
+function spawnWaxStamp(x, y) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const layer = document.getElementById("wax-fx-layer");
+    if (!layer) return;
+    const ring = document.createElement("span");
+    ring.className = "wax-stamp-ring";
+    ring.style.left = `${x}px`;
+    ring.style.top = `${y}px`;
+    layer.appendChild(ring);
+    setTimeout(() => ring.remove(), 600);
+}
+
 function tickParticles() {
-    if (!magicCtx || !magicCanvas) return;
+    if (canvasPaused || !magicCtx || !magicCanvas) {
+        canvasRaf = null;
+        return;
+    }
     magicCtx.clearRect(0, 0, magicCanvas.width, magicCanvas.height);
 
     for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
-        if (p.kind === 'ambient') {
+        if (p.kind === "ambient") {
             p.phase += 0.02;
-            p.x += p.vx + Math.sin(p.phase) * 0.22;
+            p.x += p.vx + Math.sin(p.phase) * 0.2;
             p.y += p.vy;
             if (p.y < -15) {
                 particles[i] = createAmbientMote(false);
@@ -154,16 +502,14 @@ function tickParticles() {
             const flicker = p.alpha * (0.65 + 0.35 * Math.sin(p.phase * 1.8));
             magicCtx.globalAlpha = flicker;
             magicCtx.fillStyle = p.color;
-            magicCtx.shadowBlur = 8;
-            magicCtx.shadowColor = p.color;
             magicCtx.beginPath();
             magicCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
             magicCtx.fill();
         } else {
             p.x += p.vx;
             p.y += p.vy;
-            p.vx *= 0.96;
-            p.vy = p.vy * 0.96 + 0.03;
+            p.vx *= 0.95;
+            p.vy = p.vy * 0.95 + 0.03;
             p.alpha -= p.decay;
             if (p.alpha <= 0) {
                 particles.splice(i, 1);
@@ -171,8 +517,6 @@ function tickParticles() {
             }
             magicCtx.globalAlpha = Math.max(0, p.alpha);
             magicCtx.fillStyle = p.color;
-            magicCtx.shadowBlur = 12;
-            magicCtx.shadowColor = p.color;
             magicCtx.beginPath();
             magicCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
             magicCtx.fill();
@@ -180,35 +524,36 @@ function tickParticles() {
     }
 
     magicCtx.globalAlpha = 1;
-    magicCtx.shadowBlur = 0;
-    requestAnimationFrame(tickParticles);
+    canvasRaf = requestAnimationFrame(tickParticles);
 }
 
-// --- PARALLAXE & INCLINAISON 3D DU GRIMOIRE ---
+// ==========================================================================
+// 3. PARALLAXE 3D DU GRIMOIRE & RELIEF 3D SUR LES ÉTIQUETTES
+// ==========================================================================
 function init3DParallax() {
-    const rig = document.getElementById('book-3d-rig');
-    const spec = document.getElementById('book-specular');
+    const rig = document.getElementById("book-3d-rig");
+    const spec = document.getElementById("book-specular");
     if (!rig) return;
 
-    const isTouch = window.matchMedia('(pointer: coarse)').matches;
-    if (isTouch) {
+    const isTouch = window.matchMedia("(pointer: coarse)").matches;
+    if (isTouch || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         is3DEnabled = false;
-        const btn = document.getElementById('toggle-3d-btn');
-        if (btn) btn.classList.remove('active');
+        const btn = document.getElementById("toggle-3d-btn");
+        if (btn) btn.classList.remove("active");
         return;
     }
 
-    document.addEventListener('mousemove', e => {
+    document.addEventListener("mousemove", e => {
         if (!is3DEnabled || isDraggingPage) return;
-        const nx = (e.clientX / window.innerWidth) * 2 - 1;  // -1 .. 1
-        const ny = (e.clientY / window.innerHeight) * 2 - 1; // -1 .. 1
-        tiltState.targetY = nx * 5.2;
-        tiltState.targetX = 2.5 - ny * 3.4;
+        const nx = (e.clientX / window.innerWidth) * 2 - 1;
+        const ny = (e.clientY / window.innerHeight) * 2 - 1;
+        tiltState.targetY = nx * 5.0;
+        tiltState.targetX = 2.5 - ny * 3.2;
         tiltState.glowX = 50 + nx * 32;
         tiltState.glowY = 38 + ny * 28;
-    });
+    }, { passive: true });
 
-    document.addEventListener('mouseleave', () => {
+    document.addEventListener("mouseleave", () => {
         tiltState.targetX = 2.5;
         tiltState.targetY = 0;
         tiltState.glowX = 50;
@@ -216,109 +561,140 @@ function init3DParallax() {
     });
 
     function animateTilt() {
-        const destX = (is3DEnabled && !isDraggingPage) ? tiltState.targetX : 0;
-        const destY = (is3DEnabled && !isDraggingPage) ? tiltState.targetY : 0;
-        tiltState.curX += (destX - tiltState.curX) * 0.08;
-        tiltState.curY += (destY - tiltState.curY) * 0.08;
+        if (!document.hidden) {
+            const destX = (is3DEnabled && !isDraggingPage) ? tiltState.targetX : 0;
+            const destY = (is3DEnabled && !isDraggingPage) ? tiltState.targetY : 0;
+            tiltState.curX += (destX - tiltState.curX) * 0.08;
+            tiltState.curY += (destY - tiltState.curY) * 0.08;
 
-        rig.style.setProperty('--tilt-x', `${tiltState.curX.toFixed(2)}deg`);
-        rig.style.setProperty('--tilt-y', `${tiltState.curY.toFixed(2)}deg`);
-        if (spec) {
-            spec.style.setProperty('--glow-x', `${tiltState.glowX.toFixed(1)}%`);
-            spec.style.setProperty('--glow-y', `${tiltState.glowY.toFixed(1)}%`);
+            rig.style.setProperty("--tilt-x", `${tiltState.curX.toFixed(2)}deg`);
+            rig.style.setProperty("--tilt-y", `${tiltState.curY.toFixed(2)}deg`);
+            if (spec) {
+                spec.style.setProperty("--glow-x", `${tiltState.glowX.toFixed(1)}%`);
+                spec.style.setProperty("--glow-y", `${tiltState.glowY.toFixed(1)}%`);
+            }
         }
         requestAnimationFrame(animateTilt);
     }
     requestAnimationFrame(animateTilt);
 }
 
+function initLabel3DTilt() {
+    if (window.matchMedia("(pointer: coarse)").matches) return;
+    document.querySelectorAll(".label-frame").forEach(frame => {
+        frame.addEventListener("mousemove", e => {
+            const rect = frame.getBoundingClientRect();
+            const px = (e.clientX - rect.left) / rect.width - 0.5;
+            const py = (e.clientY - rect.top) / rect.height - 0.5;
+            frame.style.setProperty("--lx", `${(-py * 11).toFixed(1)}deg`);
+            frame.style.setProperty("--ly", `${(px * 13).toFixed(1)}deg`);
+        }, { passive: true });
+        frame.addEventListener("mouseleave", () => {
+            frame.style.setProperty("--lx", "0deg");
+            frame.style.setProperty("--ly", "0deg");
+        });
+    });
+}
+
 function toggle3DMode() {
     is3DEnabled = !is3DEnabled;
-    const btn = document.getElementById('toggle-3d-btn');
-    if (btn) btn.classList.toggle('active', is3DEnabled);
+    const btn = document.getElementById("toggle-3d-btn");
+    if (btn) btn.classList.toggle("active", is3DEnabled);
     showToast(is3DEnabled ? "Effet 3D interactif activé" : "Effet 3D mis en pause");
 }
 
-// --- LIVRE (St.PageFlip + Protection complète des clics) ---
+// ==========================================================================
+// 4. LIVRE St.PageFlip + ÉPAISSEUR DYNAMIQUE DES PILES DE PAGES
+// ==========================================================================
 function initBook() {
-    const bookEl = document.getElementById('book');
+    const bookEl = document.getElementById("book");
     if (!bookEl) return;
 
     try {
-        if (typeof St === 'undefined' || !St.PageFlip) {
+        if (typeof St === "undefined" || !St.PageFlip) {
             throw new Error("Librairie PageFlip indisponible");
         }
 
         pageFlip = new St.PageFlip(bookEl, {
             width: 480,
             height: 700,
-            size: 'stretch',
+            size: "stretch",
             minWidth: 300,
-            maxWidth: 550,
+            maxWidth: 540,
             minHeight: 460,
-            maxHeight: 770,
+            maxHeight: 760,
             maxShadowOpacity: 0.52,
             showCover: true,
             usePortrait: true,
-            flippingTime: 850,
+            flippingTime: 820,
             mobileScrollSupport: false
         });
 
-        pageFlip.loadFromHTML(document.querySelectorAll('#book .page'));
-        document.body.classList.remove('fallback-mode');
+        pageFlip.loadFromHTML(document.querySelectorAll("#book > .page"));
+        document.body.classList.remove("fallback-mode");
 
-        pageFlip.on('flip', () => {
+        pageFlip.on("flip", () => {
             updateBookStateUI();
             playPaperSound();
+            triggerPageReveal();
             animateVisibleBars();
             const rect = bookEl.getBoundingClientRect();
-            spawnMagicBurst(rect.left + rect.width / 2, rect.top + rect.height * 0.45, '#e8c878', 14);
+            spawnMagicBurst(rect.left + rect.width / 2, rect.top + rect.height * 0.45, "#e8c878", 12);
         });
 
-        pageFlip.on('changeState', e => {
-            isDraggingPage = (e.data === 'user_fold' || e.data === 'flipping');
+        pageFlip.on("changeState", e => {
+            isDraggingPage = (e.data === "user_fold" || e.data === "flipping");
         });
 
         updateBookStateUI();
+        window.addEventListener("resize", syncStackGeometry);
         protectInteractiveElements();
 
     } catch (err) {
         console.warn("Passage en mode parchemin (fallback) :", err);
-        document.body.classList.add('fallback-mode');
+        document.body.classList.add("fallback-mode");
     }
 }
 
-// Empêche St.PageFlip d'intercepter les clics sur boutons, onglets, inputs et images zoomables
-function protectInteractiveElements() {
-    const bookEl = document.getElementById('book');
-    if (!bookEl) return;
-    const selector = '.interactive-el, .zoomable, input, textarea, select, button, a';
-    const events = ['mousedown', 'mouseup', 'pointerdown', 'pointerup', 'touchstart', 'touchend'];
-
-    bookEl.querySelectorAll(selector).forEach(el => {
-        events.forEach(evt => {
-            el.addEventListener(evt, e => e.stopPropagation(), { passive: true });
-        });
-        el.addEventListener('click', e => e.stopPropagation());
-    });
+function syncStackGeometry() {
+    const bookEl = document.getElementById("book");
+    const shell = document.getElementById("book-3d-shell");
+    if (!bookEl || !shell) return;
+    const w = bookEl.getBoundingClientRect().width;
+    if (w > 100) {
+        shell.style.setProperty("--book-half-w", `${Math.round(w / 2)}px`);
+    }
 }
 
 function updateBookStateUI() {
     if (!pageFlip) return;
     const current = pageFlip.getCurrentPageIndex();
     const total = pageFlip.getPageCount();
-    const indicator = document.getElementById('page-indicator');
-    const prevBtn = document.getElementById('prev-btn');
-    const nextBtn = document.getElementById('next-btn');
-    const rig = document.getElementById('book-3d-rig');
+    const indicator = document.getElementById("page-indicator");
+    const prevBtn = document.getElementById("prev-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const rig = document.getElementById("book-3d-rig");
+    const shell = document.getElementById("book-3d-shell");
 
     if (prevBtn) prevBtn.disabled = current <= 0;
     if (nextBtn) nextBtn.disabled = current >= total - 1;
 
     if (rig) {
-        rig.classList.toggle('is-closed-front', current === 0);
-        rig.classList.toggle('is-closed-back', current >= total - 1);
-        rig.classList.toggle('is-open', current > 0 && current < total - 1);
+        rig.classList.toggle("is-closed-front", current === 0);
+        rig.classList.toggle("is-closed-back", current >= total - 1);
+        rig.classList.toggle("is-open", current > 0 && current < total - 1);
+    }
+
+    // Épaisseur dynamique des piles gauche / droite selon l'avancement dans le livre
+    if (shell && total > 2) {
+        const progress = Math.max(0, Math.min(1, current / (total - 1)));
+        const minStack = 4;
+        const maxStack = 20;
+        const leftPx = Math.round(minStack + progress * (maxStack - minStack));
+        const rightPx = Math.round(maxStack - progress * (maxStack - minStack));
+        shell.style.setProperty("--stack-left", `${leftPx}px`);
+        shell.style.setProperty("--stack-right", `${rightPx}px`);
+        syncStackGeometry();
     }
 
     if (indicator) {
@@ -332,27 +708,60 @@ function updateBookStateUI() {
     }
 }
 
-// Anime les jauges sensorielles lorsqu'on arrive sur une page cuvée
+function triggerPageReveal() {
+    if (!pageFlip) return;
+    const current = pageFlip.getCurrentPageIndex();
+    const pages = document.querySelectorAll("#book > .page");
+    pages.forEach(p => p.classList.remove("page-reveal"));
+
+    const toReveal = [pages[current], pages[current + 1]].filter(Boolean);
+    toReveal.forEach(p => {
+        void p.offsetWidth;
+        p.classList.add("page-reveal");
+    });
+}
+
+function protectInteractiveElements() {
+    const bookEl = document.getElementById("book");
+    if (!bookEl) return;
+    const selector = ".interactive-el, .zoomable, input, textarea, select, button, a, label";
+    const stopEvents = ["mousedown", "mouseup", "pointerdown", "pointerup", "touchstart", "touchend"];
+
+    stopEvents.forEach(evt => {
+        bookEl.addEventListener(evt, e => {
+            if (e.target && e.target.closest(selector)) {
+                e.stopPropagation();
+            }
+        }, true);
+    });
+    bookEl.addEventListener("click", e => {
+        if (e.target && e.target.closest(selector)) {
+            e.stopPropagation();
+        }
+    }, false);
+}
+
 function animateVisibleBars() {
-    document.querySelectorAll('.stat-fill[data-width]').forEach(bar => {
-        const target = bar.getAttribute('data-width');
-        bar.style.transition = 'none';
-        bar.style.width = '0%';
+    document.querySelectorAll(".stat-fill[data-width]").forEach(bar => {
+        const target = bar.getAttribute("data-width");
+        bar.style.transition = "none";
+        bar.style.width = "0%";
         requestAnimationFrame(() => {
             requestAnimationFrame(() => {
-                bar.style.transition = 'width 0.75s cubic-bezier(0.22, 1, 0.36, 1)';
+                bar.style.transition = "width 0.72s cubic-bezier(0.22, 1, 0.36, 1)";
                 bar.style.width = target;
             });
         });
     });
 }
 
-function prevPage() {
-    if (pageFlip) pageFlip.flipPrev();
-}
+function prevPage() { if (pageFlip) pageFlip.flipPrev(); }
+function nextPage() { if (pageFlip) pageFlip.flipNext(); }
 
-function nextPage() {
-    if (pageFlip) pageFlip.flipNext();
+function goToSection(sectionKey) {
+    if (typeof pageIndexMap[sectionKey] === "number") {
+        goToPage(pageIndexMap[sectionKey]);
+    }
 }
 
 function goToPage(pageIdx) {
@@ -361,13 +770,12 @@ function goToPage(pageIdx) {
     closeLegalModal();
     closeZoom();
 
-    // Si l'écran d'accueil est encore là, on entre en silence
-    const startScreen = document.getElementById('start-screen');
+    const startScreen = document.getElementById("start-screen");
     if (startScreen) startScreen.remove();
 
-    const stage = document.getElementById('book-stage');
+    const stage = document.getElementById("book-stage");
     if (stage) {
-        stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        stage.scrollIntoView({ behavior: "smooth", block: "center" });
     }
 
     if (pageFlip) {
@@ -376,23 +784,24 @@ function goToPage(pageIdx) {
         const current = pageFlip.getCurrentPageIndex();
 
         if (current === target) {
+            triggerPageReveal();
             animateVisibleBars();
             return;
         }
 
-        // Flip animé pour les pages proches, saut fiable turnToPage pour les sauts lointains
         try {
-            if (Math.abs(target - current) <= 2 && pageFlip.getState() === 'read') {
+            if (Math.abs(target - current) <= 2 && pageFlip.getState() === "read") {
                 pageFlip.flip(target);
             } else {
                 pageFlip.turnToPage(target);
                 updateBookStateUI();
                 playPaperSound();
+                triggerPageReveal();
                 animateVisibleBars();
-                const bookEl = document.getElementById('book');
+                const bookEl = document.getElementById("book");
                 if (bookEl) {
                     const rect = bookEl.getBoundingClientRect();
-                    spawnMagicBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, '#f0d283', 20);
+                    spawnMagicBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, "#f0d283", 18);
                 }
             }
         } catch {
@@ -400,84 +809,584 @@ function goToPage(pageIdx) {
             updateBookStateUI();
         }
     } else {
-        const pages = document.querySelectorAll('#book .page');
-        pages[pageIdx]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const pages = document.querySelectorAll("#book > .page");
+        pages[pageIdx]?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 }
 
-function ribbonJump(pageIdx, burstColor) {
-    goToPage(pageIdx);
-    spawnMagicBurst(window.innerWidth / 2, window.innerHeight * 0.65, burstColor, 26);
-}
-
-// --- ONGLETS DÉGUSTATION / ACCORDS (SCOPÉS PAR PAGE CUVÉE) ---
-function switchPageTab(btnEl, targetPanel) {
-    const pageBody = btnEl.closest('.page-body');
-    if (!pageBody) return;
-
-    pageBody.querySelectorAll('.taste-tab').forEach(btn => {
-        const active = btn === btnEl;
-        btn.classList.toggle('active', active);
-        btn.setAttribute('aria-selected', active ? 'true' : 'false');
-    });
-
-    pageBody.querySelectorAll('.taste-panel').forEach(panel => {
-        panel.classList.toggle('active', panel.dataset.panel === targetPanel);
-    });
-
-    if (targetPanel === 'notes') {
-        animateVisibleBars();
+// Lien direct par hash URL (ex: https://www.hydroneal.ca/#sarrasin ou #oracle)
+function handleInitialHash() {
+    const raw = (window.location.hash || "").replace(/^#/, "").trim().toLowerCase();
+    if (!raw || raw === "book") return;
+    if (typeof pageIndexMap[raw] === "number") {
+        setTimeout(() => goToPage(pageIndexMap[raw]), 120);
     }
 }
 
-// --- SOMMAIRE ---
+// ==========================================================================
+// 5. DÉLÉGATION D'ÉVÉNEMENTS PROPRE (ZERO APOSTROPHE EN ONCLICK)
+// ==========================================================================
+function initDelegatedEvents() {
+    document.addEventListener("click", e => {
+        // Effet sceau de cire sur les éléments .wax-trigger
+        const waxEl = e.target.closest(".wax-trigger");
+        if (waxEl && e.clientX && e.clientY) {
+            spawnWaxStamp(e.clientX, e.clientY);
+        }
+
+        // Saut vers une section (signets, footer, index, garde)
+        const jumpEl = e.target.closest("[data-jump-section]");
+        if (jumpEl) {
+            e.preventDefault();
+            const sec = jumpEl.dataset.jumpSection;
+            goToSection(sec);
+            if (jumpEl.dataset.burst) {
+                spawnMagicBurst(e.clientX || window.innerWidth / 2, e.clientY || window.innerHeight * 0.65, jumpEl.dataset.burst, 22);
+            }
+            return;
+        }
+
+        // Zoom sur étiquettes, bestiaire, carte
+        const zoomEl = e.target.closest("[data-zoom-src]");
+        if (zoomEl) {
+            e.preventDefault();
+            zoomImage(zoomEl.dataset.zoomSrc, zoomEl.dataset.zoomCaption || "");
+            return;
+        }
+
+        // Onglets Dégustation / Accords sur les pages cuvées
+        const tabBtn = e.target.closest("[data-tab-target]");
+        if (tabBtn) {
+            e.preventDefault();
+            const pageBody = tabBtn.closest(".page-body");
+            if (!pageBody) return;
+            const targetPanel = tabBtn.dataset.tabTarget;
+            pageBody.querySelectorAll(".taste-tab").forEach(b => {
+                const active = b === tabBtn;
+                b.classList.toggle("active", active);
+                b.setAttribute("aria-selected", active ? "true" : "false");
+            });
+            pageBody.querySelectorAll(".taste-panel").forEach(p => {
+                p.classList.toggle("active", p.dataset.panel === targetPanel);
+            });
+            if (targetPanel === "notes") animateVisibleBars();
+            return;
+        }
+
+        // Puces d'ingrédients du Creuset
+        const chipEl = e.target.closest("[data-ingredient]");
+        if (chipEl) {
+            e.preventDefault();
+            pickIngredient(chipEl.dataset.ingredient);
+            return;
+        }
+    });
+}
+
+// ==========================================================================
+// 6. LA CAVE DE L'ALCHIMISTE
+// ==========================================================================
+function initCellar() {
+    const filtersEl = document.getElementById("cellar-filters");
+    if (filtersEl) {
+        filtersEl.addEventListener("click", e => {
+            const btn = e.target.closest("[data-filter]");
+            if (!btn) return;
+            currentCellarFilter = btn.dataset.filter;
+            filtersEl.querySelectorAll(".filter-pill").forEach(p => {
+                const active = p === btn;
+                p.classList.toggle("active", active);
+                p.setAttribute("aria-selected", active ? "true" : "false");
+            });
+            renderCellarList();
+        });
+    }
+    renderCellarList();
+}
+
+function renderCellarList() {
+    const listEl = document.getElementById("cellar-list");
+    if (!listEl) return;
+
+    const allBatches = [
+        ...(DATA.recipes || []).map(r => ({
+            id: r.id,
+            icon: r.icon,
+            name: r.name,
+            abv: r.abv.split(" ")[0],
+            status: r.status,
+            statusLabel: r.statusLabel,
+            maturation: r.maturation,
+            note: r.cellarNote,
+            clickable: true
+        })),
+        ...(DATA.cellarExperiments || []).map(e => ({
+            id: e.id,
+            icon: e.icon,
+            name: e.name,
+            abv: e.abv,
+            status: e.status,
+            statusLabel: e.statusLabel,
+            maturation: e.maturation,
+            note: e.note,
+            clickable: false
+        }))
+    ];
+
+    const filtered = currentCellarFilter === "all"
+        ? allBatches
+        : allBatches.filter(b => b.status === currentCellarFilter);
+
+    listEl.innerHTML = "";
+    filtered.forEach(item => {
+        const card = document.createElement("div");
+        card.className = `cellar-item interactive-el${item.clickable ? " is-clickable" : ""}`;
+        if (item.clickable) {
+            card.dataset.jumpSection = item.id;
+            card.title = `Ouvrir la page de ${item.name}`;
+        }
+
+        const top = document.createElement("div");
+        top.className = "cellar-top";
+
+        const name = document.createElement("span");
+        name.className = "cellar-name";
+        name.textContent = `${item.icon} ${item.name} (${item.abv})`;
+
+        const badge = document.createElement("span");
+        badge.className = `cellar-badge status-${item.status}`;
+        badge.textContent = item.statusLabel;
+
+        top.append(name, badge);
+
+        const note = document.createElement("p");
+        note.className = "cellar-note";
+        note.textContent = item.note;
+
+        const barRow = document.createElement("div");
+        barRow.className = "cellar-bar-row";
+        const track = document.createElement("div");
+        track.className = "cellar-bar-track";
+        const fill = document.createElement("div");
+        fill.className = "cellar-bar-fill";
+        fill.style.width = `${item.maturation}%`;
+        track.appendChild(fill);
+
+        const pct = document.createElement("span");
+        pct.textContent = `${item.maturation}%`;
+
+        barRow.append(track, pct);
+        card.append(top, note, barRow);
+        listEl.appendChild(card);
+    });
+}
+
+// ==========================================================================
+// 7. L'ORACLE DES ÉLIXIRS (MINI-QUIZ 3 QUESTIONS)
+// ==========================================================================
+function initOracle() {
+    oracleState.step = 0;
+    oracleState.answers = [];
+    renderOracleStep();
+}
+
+function renderOracleStep() {
+    const stage = document.getElementById("oracle-stage");
+    const fill = document.getElementById("oracle-progress-fill");
+    const stepLbl = document.getElementById("oracle-step-label");
+    const questions = DATA.oracleQuestions || [];
+    if (!stage || !questions.length) return;
+
+    stage.innerHTML = "";
+
+    if (oracleState.step >= questions.length) {
+        if (fill) fill.style.width = "100%";
+        if (stepLbl) stepLbl.textContent = "Verdict de l'Oracle";
+        renderOracleResult(stage);
+        return;
+    }
+
+    const q = questions[oracleState.step];
+    const pct = Math.round(((oracleState.step + 1) / questions.length) * 100);
+    if (fill) fill.style.width = `${pct}%`;
+    if (stepLbl) stepLbl.textContent = `Question ${oracleState.step + 1} / ${questions.length}`;
+
+    const qTitle = document.createElement("p");
+    qTitle.className = "oracle-question";
+    qTitle.textContent = q.prompt;
+
+    const optsWrap = document.createElement("div");
+    optsWrap.className = "oracle-options";
+
+    q.options.forEach((opt, optIdx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "oracle-choice wax-trigger";
+
+        const t = document.createElement("span");
+        t.className = "oracle-choice-title";
+        t.textContent = opt.label;
+
+        const h = document.createElement("span");
+        h.className = "oracle-choice-hint";
+        h.textContent = opt.hint;
+
+        btn.append(t, h);
+        btn.addEventListener("click", ev => {
+            ev.stopPropagation();
+            oracleState.answers[oracleState.step] = optIdx;
+            oracleState.step += 1;
+            playChimeSound();
+            renderOracleStep();
+        });
+        optsWrap.appendChild(btn);
+    });
+
+    stage.append(qTitle, optsWrap);
+
+    if (oracleState.step > 0) {
+        const nav = document.createElement("div");
+        nav.className = "oracle-nav-row";
+        const backBtn = document.createElement("button");
+        backBtn.type = "button";
+        backBtn.className = "copy-inline-btn";
+        backBtn.textContent = "❮ Question précédente";
+        backBtn.addEventListener("click", ev => {
+            ev.stopPropagation();
+            oracleState.step = Math.max(0, oracleState.step - 1);
+            renderOracleStep();
+        });
+        nav.appendChild(backBtn);
+        stage.appendChild(nav);
+    }
+}
+
+function renderOracleResult(stage) {
+    const recipes = DATA.recipes || [];
+    const questions = DATA.oracleQuestions || [];
+    const scores = {};
+    recipes.forEach(r => { scores[r.id] = 0; });
+
+    oracleState.answers.forEach((optIdx, qIdx) => {
+        const opt = questions[qIdx]?.options[optIdx];
+        if (!opt || !opt.scores) return;
+        Object.entries(opt.scores).forEach(([rid, pts]) => {
+            if (typeof scores[rid] === "number") scores[rid] += pts;
+        });
+    });
+
+    const sorted = [...recipes].sort((a, b) => (scores[b.id] || 0) - (scores[a.id] || 0));
+    const winner = sorted[0] || recipes[0];
+    const topScore = scores[winner.id] || 5;
+    const affinity = Math.min(99, Math.max(82, Math.round(74 + topScore * 2.5)));
+
+    const card = document.createElement("div");
+    card.className = "oracle-result-card";
+
+    const badge = document.createElement("span");
+    badge.className = "oracle-affinity";
+    badge.textContent = `✦ Affinité alchimique : ${affinity}%`;
+
+    const thumb = document.createElement("img");
+    thumb.src = winner.frontImg;
+    thumb.alt = winner.name;
+    thumb.className = "oracle-result-thumb";
+
+    const name = document.createElement("h3");
+    name.className = "oracle-result-name";
+    name.style.color = winner.color;
+    name.textContent = `${winner.icon} ${winner.name}`;
+
+    const sub = document.createElement("p");
+    sub.className = "oracle-result-sub";
+    sub.textContent = `${winner.subtitle} • ${winner.abv}`;
+
+    const blurb = document.createElement("p");
+    blurb.className = "oracle-result-blurb";
+    blurb.textContent = winner.oracleBlurb;
+
+    const actions = document.createElement("div");
+    actions.className = "oracle-result-actions";
+
+    const goBtn = document.createElement("button");
+    goBtn.type = "button";
+    goBtn.className = "btn-rune btn-small wax-trigger";
+    goBtn.dataset.jumpSection = winner.id;
+    goBtn.textContent = "Ouvrir sa page";
+
+    const retryBtn = document.createElement("button");
+    retryBtn.type = "button";
+    retryBtn.className = "btn-rune btn-small btn-secondary";
+    retryBtn.textContent = "Refaire le tirage";
+    retryBtn.addEventListener("click", ev => {
+        ev.stopPropagation();
+        initOracle();
+    });
+
+    actions.append(goBtn, retryBtn);
+    card.append(badge, thumb, name, sub, blurb, actions);
+    stage.appendChild(card);
+
+    spawnMagicBurst(window.innerWidth * 0.65, window.innerHeight * 0.5, winner.color, 28);
+}
+
+// ==========================================================================
+// 8. CARNET DE DÉGUSTATION / LIVRE D'OR (localStorage + Carte Partageable)
+// ==========================================================================
+function loadGuestbookEntries() {
+    try {
+        const raw = localStorage.getItem(GUESTBOOK_KEY);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+        }
+    } catch {}
+    return [...(DATA.defaultGuestbookEntries || [])];
+}
+
+function persistGuestbookEntries(entries) {
+    try {
+        localStorage.setItem(GUESTBOOK_KEY, JSON.stringify(entries.slice(0, 25)));
+    } catch {}
+}
+
+function initGuestbook() {
+    const ratingRow = document.getElementById("gb-rating-row");
+    if (ratingRow) {
+        ratingRow.addEventListener("click", e => {
+            const btn = e.target.closest(".rune-star");
+            if (!btn) return;
+            e.stopPropagation();
+            currentRating = parseInt(btn.dataset.rating, 10) || 5;
+            updateRatingStarsUI();
+            if (e.clientX && e.clientY) spawnWaxStamp(e.clientX, e.clientY);
+        });
+    }
+    updateRatingStarsUI();
+    renderGuestbookEntries();
+}
+
+function updateRatingStarsUI() {
+    document.querySelectorAll("#gb-rating-row .rune-star").forEach(btn => {
+        const val = parseInt(btn.dataset.rating, 10);
+        btn.classList.toggle("active", val <= currentRating);
+    });
+    const lbl = document.getElementById("gb-rating-val");
+    if (lbl) lbl.textContent = `${currentRating}/5`;
+}
+
+function saveGuestbookEntry(e) {
+    e.preventDefault();
+    const authorInp = document.getElementById("gb-author");
+    const recipeSel = document.getElementById("gb-recipe");
+    const commentInp = document.getElementById("gb-comment");
+
+    const author = (authorInp?.value || "").trim();
+    const recipeId = recipeSel?.value || (DATA.recipes[0]?.id || "sarrasin");
+    const comment = (commentInp?.value || "").trim();
+    if (!author || !comment) return;
+
+    const now = new Date();
+    const dateStr = now.toLocaleDateString("fr-CA", { month: "short", year: "numeric" });
+
+    const entry = {
+        id: `gb-${Date.now()}`,
+        author,
+        recipeId,
+        rating: currentRating,
+        comment,
+        date: dateStr
+    };
+
+    const entries = loadGuestbookEntries();
+    entries.unshift(entry);
+    persistGuestbookEntries(entries);
+
+    if (commentInp) commentInp.value = "";
+    renderGuestbookEntries();
+    playChimeSound();
+    showToast("Note scellée dans le Carnet de Dégustation !");
+    spawnMagicBurst(window.innerWidth * 0.35, window.innerHeight * 0.5, "#d4a135", 22);
+}
+
+function renderGuestbookEntries() {
+    const container = document.getElementById("gb-entries");
+    if (!container) return;
+
+    const entries = loadGuestbookEntries();
+    container.innerHTML = "";
+
+    if (!entries.length) {
+        const empty = document.createElement("p");
+        empty.className = "subtitle-note";
+        empty.textContent = "Aucune note encore inscrite. Soyez le premier goûteur !";
+        container.appendChild(empty);
+        return;
+    }
+
+    entries.slice(0, 6).forEach(entry => {
+        const recipe = (DATA.recipes || []).find(r => r.id === entry.recipeId) || DATA.recipes[0];
+        const card = document.createElement("div");
+        card.className = "gb-entry";
+        card.style.setProperty("--entry-color", recipe?.color || "#7a2216");
+
+        const head = document.createElement("div");
+        head.className = "gb-entry-head";
+        const auth = document.createElement("span");
+        auth.className = "gb-entry-author";
+        auth.textContent = entry.author;
+        const stars = document.createElement("span");
+        stars.className = "gb-entry-stars";
+        stars.textContent = "ᛟ".repeat(Math.max(1, Math.min(5, entry.rating || 5)));
+        head.append(auth, stars);
+
+        const recLine = document.createElement("div");
+        recLine.className = "gb-entry-recipe";
+        recLine.textContent = recipe ? `${recipe.icon} ${recipe.name}` : entry.recipeId;
+
+        const cmt = document.createElement("p");
+        cmt.className = "gb-entry-comment";
+        cmt.textContent = `« ${entry.comment} »`;
+
+        const foot = document.createElement("div");
+        foot.className = "gb-entry-foot";
+        const dt = document.createElement("span");
+        dt.textContent = entry.date || "";
+
+        const btnWrap = document.createElement("span");
+        const copyOne = document.createElement("button");
+        copyOne.type = "button";
+        copyOne.className = "gb-mini-btn";
+        copyOne.textContent = "Partager";
+        copyOne.addEventListener("click", ev => {
+            ev.stopPropagation();
+            const starsTxt = "★".repeat(entry.rating) + "☆".repeat(5 - entry.rating);
+            const rName = recipe ? `${recipe.icon} ${recipe.name} (${recipe.abv})` : entry.recipeId;
+            copyText(`📜 Carnet HydroNeal\n${rName}\nNote : ${starsTxt} (${entry.rating}/5)\n« ${entry.comment} » — ${entry.author}\n${DATA.siteUrl}#${entry.recipeId}`);
+        });
+
+        const delOne = document.createElement("button");
+        delOne.type = "button";
+        delOne.className = "gb-mini-btn";
+        delOne.textContent = "Retirer";
+        delOne.addEventListener("click", ev => {
+            ev.stopPropagation();
+            const next = loadGuestbookEntries().filter(x => x.id !== entry.id);
+            persistGuestbookEntries(next);
+            renderGuestbookEntries();
+            showToast("Note retirée du carnet.");
+        });
+
+        btnWrap.append(copyOne, delOne);
+        foot.append(dt, btnWrap);
+        card.append(head, recLine, cmt, foot);
+        container.appendChild(card);
+    });
+}
+
+function copyGuestbookSummary() {
+    const entries = loadGuestbookEntries();
+    if (!entries.length) {
+        showToast("Ajoutez d'abord une note de dégustation !");
+        return;
+    }
+    const lines = ["📜 CARNET DE DÉGUSTATION — HYDRONEAL", "────────────────────────"];
+    entries.slice(0, 6).forEach(entry => {
+        const recipe = (DATA.recipes || []).find(r => r.id === entry.recipeId);
+        const starsTxt = "★".repeat(entry.rating) + "☆".repeat(5 - entry.rating);
+        const rName = recipe ? `${recipe.icon} ${recipe.name}` : entry.recipeId;
+        lines.push(`${rName} — ${starsTxt} (${entry.rating}/5)`);
+        lines.push(`  « ${entry.comment} » — ${entry.author}`);
+    });
+    lines.push(`────────────────────────\nGrimoire : ${DATA.siteUrl}`);
+    copyText(lines.join("\n"));
+}
+
+// ==========================================================================
+// 9. GUIDE DE SERVICE & LIENS DIRECTS (QR CODES BOUTEILLES)
+// ==========================================================================
+function initServiceGuide() {
+    const wrap = document.getElementById("service-table");
+    if (!wrap) return;
+    wrap.innerHTML = "";
+
+    (DATA.recipes || []).forEach(r => {
+        const row = document.createElement("div");
+        row.className = "service-row interactive-el";
+        row.style.setProperty("--row-color", r.color);
+
+        const info = document.createElement("div");
+        info.className = "service-info";
+        const title = document.createElement("span");
+        title.className = "service-title";
+        title.textContent = `${r.icon} ${r.name}`;
+        const meta = document.createElement("span");
+        meta.className = "service-meta";
+        meta.textContent = `${r.abv.split(" ")[0]} • Servir à ${r.temp}`;
+        info.append(title, meta);
+
+        const btns = document.createElement("div");
+        btns.className = "service-btns";
+
+        const openBtn = document.createElement("button");
+        openBtn.type = "button";
+        openBtn.className = "mini-action-btn";
+        openBtn.dataset.jumpSection = r.id;
+        openBtn.textContent = "Voir";
+
+        const linkBtn = document.createElement("button");
+        linkBtn.type = "button";
+        linkBtn.className = "mini-action-btn wax-trigger";
+        linkBtn.textContent = "🔗 Lien";
+        linkBtn.title = `Copier le lien direct #${r.id}`;
+        linkBtn.addEventListener("click", ev => {
+            ev.stopPropagation();
+            copyText(`${DATA.siteUrl}#${r.id}`);
+        });
+
+        btns.append(openBtn, linkBtn);
+        row.append(info, btns);
+        wrap.appendChild(row);
+    });
+}
+
+// ==========================================================================
+// 10. SOMMAIRE, MODALES, ZOOM & CLAVIER
+// ==========================================================================
 function initToc() {
-    const list = document.getElementById('toc-list');
+    const list = document.getElementById("toc-list");
     if (!list) return;
-    list.innerHTML = '';
-    CHAPTERS.forEach(ch => {
-        const li = document.createElement('li');
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.innerHTML = `<span>${ch.title}</span><span class="toc-page-num">${ch.roman}</span>`;
-        btn.addEventListener('click', () => goToPage(ch.page));
+    list.innerHTML = "";
+    chaptersList.forEach(ch => {
+        const li = document.createElement("li");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "wax-trigger";
+        const spTitle = document.createElement("span");
+        spTitle.textContent = ch.title;
+        const spNum = document.createElement("span");
+        spNum.className = "toc-page-num";
+        spNum.textContent = ch.roman;
+        btn.append(spTitle, spNum);
+        btn.addEventListener("click", () => goToPage(ch.page));
         li.appendChild(btn);
         list.appendChild(li);
     });
 }
 
-function openToc() {
-    const modal = document.getElementById('toc-modal');
-    if (modal) modal.style.display = 'flex';
-}
-function closeToc() {
-    const modal = document.getElementById('toc-modal');
-    if (modal) modal.style.display = 'none';
-}
+function openToc() { const m = document.getElementById("toc-modal"); if (m) m.style.display = "flex"; }
+function closeToc() { const m = document.getElementById("toc-modal"); if (m) m.style.display = "none"; }
 
-// --- MODALES CONTACT & CHARTE ---
-function openContactModal() {
-    const modal = document.getElementById('contact-modal');
-    if (modal) modal.style.display = 'flex';
-}
-function closeContactModal() {
-    const modal = document.getElementById('contact-modal');
-    if (modal) modal.style.display = 'none';
-}
+function openContactModal() { const m = document.getElementById("contact-modal"); if (m) m.style.display = "flex"; }
+function closeContactModal() { const m = document.getElementById("contact-modal"); if (m) m.style.display = "none"; }
 
-function openLegalModal() {
-    const modal = document.getElementById('legal-modal');
-    if (modal) modal.style.display = 'flex';
-}
-function closeLegalModal() {
-    const modal = document.getElementById('legal-modal');
-    if (modal) modal.style.display = 'none';
-}
+function openLegalModal() { const m = document.getElementById("legal-modal"); if (m) m.style.display = "flex"; }
+function closeLegalModal() { const m = document.getElementById("legal-modal"); if (m) m.style.display = "none"; }
 
 function buildRavenText() {
-    const name = (document.getElementById('raven-name')?.value || 'Un voyageur').trim();
-    const cuvee = document.getElementById('raven-cuvee')?.value || 'Général';
-    const msg = (document.getElementById('raven-msg')?.value || '').trim();
+    const name = (document.getElementById("raven-name")?.value || "Un voyageur").trim();
+    const cuvee = document.getElementById("raven-cuvee")?.value || "Général";
+    const msg = (document.getElementById("raven-msg")?.value || "").trim();
     return {
         subject: `[HydroNeal] Message de ${name} — ${cuvee}`,
         body: `Bonjour Neal,\n\nNom : ${name}\nCuvée : ${cuvee}\n\nMessage :\n${msg}\n\n— Envoyé depuis le Grimoire HydroNeal`
@@ -487,123 +1396,118 @@ function buildRavenText() {
 function sendRaven(e) {
     e.preventDefault();
     const { subject, body } = buildRavenText();
-    const mailtoUrl = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    window.location.href = mailtoUrl;
+    window.location.href = `mailto:${DATA.contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     showToast("Le corbeau s'envole vers votre messagerie !");
-    spawnMagicBurst(window.innerWidth / 2, window.innerHeight / 2, '#f0d283', 28);
+    spawnMagicBurst(window.innerWidth / 2, window.innerHeight / 2, "#f0d283", 24);
 }
 
 function copyRavenMessage() {
     const { subject, body } = buildRavenText();
-    copyText(`À : ${CONTACT_EMAIL}\nObjet : ${subject}\n\n${body}`);
+    copyText(`À : ${DATA.contactEmail}\nObjet : ${subject}\n\n${body}`);
 }
 
 function copyEmail() {
-    copyText(CONTACT_EMAIL);
+    copyText(DATA.contactEmail);
 }
 
-// --- CLAVIER ---
-function initKeyboard() {
-    document.addEventListener('keydown', e => {
-        const tag = document.activeElement?.tagName;
-        if (e.key === 'Escape') {
-            closeZoom();
-            closeToc();
-            closeContactModal();
-            closeLegalModal();
-            return;
-        }
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-        if (e.key === 'ArrowRight') nextPage();
-        if (e.key === 'ArrowLeft') prevPage();
-    });
-}
-
-// --- ZOOM ---
 function zoomImage(src, captionText) {
-    const modal = document.getElementById('zoom-modal');
-    const modalImg = document.getElementById('img-in-modal');
-    const caption = document.getElementById('caption');
+    const modal = document.getElementById("zoom-modal");
+    const modalImg = document.getElementById("img-in-modal");
+    const caption = document.getElementById("caption");
     if (!modal || !modalImg) return;
-
-    modal.style.display = 'flex';
+    modal.style.display = "flex";
     modalImg.src = src;
     modalImg.alt = captionText || "Image agrandie";
     if (caption) caption.textContent = captionText || "";
 }
 
 function closeZoom() {
-    const modal = document.getElementById('zoom-modal');
-    if (modal) modal.style.display = 'none';
+    const modal = document.getElementById("zoom-modal");
+    if (modal) modal.style.display = "none";
 }
 
-// --- RUNES & TITRE DE LA MEUTE ---
+function initKeyboard() {
+    document.addEventListener("keydown", e => {
+        const tag = document.activeElement?.tagName;
+        if (e.key === "Escape") {
+            closeZoom();
+            closeToc();
+            closeContactModal();
+            closeLegalModal();
+            return;
+        }
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+        if (e.key === "ArrowRight") nextPage();
+        if (e.key === "ArrowLeft") prevPage();
+    });
+}
+
+// ==========================================================================
+// 11. SCEAU RUNIQUE, RUMEURS & CREUSET
+// ==========================================================================
 function initRunes() {
-    const runeInput = document.getElementById('rune-input');
-    const display = document.getElementById('rune-display');
-    const titleEl = document.getElementById('rune-title');
-    const copyBtn = document.getElementById('copy-rune-btn');
+    const runeInput = document.getElementById("rune-input");
+    const display = document.getElementById("rune-display");
+    const titleEl = document.getElementById("rune-title");
+    const copyBtn = document.getElementById("copy-rune-btn");
     if (!runeInput || !display) return;
 
     const runesMap = {
-        a: 'ᚨ', b: 'ᛒ', c: 'ᚲ', d: 'ᛞ', e: 'ᛖ', f: 'ᚠ', g: 'ᚷ',
-        h: 'ᚺ', i: 'ᛁ', j: 'ᛃ', k: 'ᚲ', l: 'ᛚ', m: 'ᛗ', n: 'ᚾ',
-        o: 'ᛟ', p: 'ᛈ', q: 'ᚲ', r: 'ᚱ', s: 'ᛊ', t: 'ᛏ', u: 'ᚢ',
-        v: 'ᚢ', w: 'ᚹ', x: 'ᚲᛊ', y: 'ᛃ', z: 'ᛉ', ' ': ' · '
+        a: "ᚨ", b: "ᛒ", c: "ᚲ", d: "ᛞ", e: "ᛖ", f: "ᚠ", g: "ᚷ",
+        h: "ᚺ", i: "ᛁ", j: "ᛃ", k: "ᚲ", l: "ᛚ", m: "ᛗ", n: "ᚾ",
+        o: "ᛟ", p: "ᛈ", q: "ᚲ", r: "ᚱ", s: "ᛊ", t: "ᛏ", u: "ᚢ",
+        v: "ᚢ", w: "ᚹ", x: "ᚲᛊ", y: "ᛃ", z: "ᛉ", " ": " · "
     };
 
-    runeInput.addEventListener('input', e => {
+    const titles = DATA.meuteTitles || ["Gardien du Fût Boréal"];
+
+    runeInput.addEventListener("input", e => {
         const raw = e.target.value.trim();
         if (!raw) {
-            display.textContent = '';
-            if (titleEl) titleEl.textContent = '';
-            if (copyBtn) copyBtn.style.display = 'none';
+            display.textContent = "";
+            if (titleEl) titleEl.textContent = "";
+            if (copyBtn) copyBtn.style.display = "none";
             return;
         }
 
-        const clean = raw
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .toLowerCase();
-
+        const clean = raw.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
         let res = "";
         for (let i = 0; i < clean.length; i++) {
             const pair = clean.slice(i, i + 2);
-            if (pair === 'th') { res += 'ᚦ'; i++; continue; }
-            if (pair === 'ng') { res += 'ᛜ'; i++; continue; }
+            if (pair === "th") { res += "ᚦ"; i++; continue; }
+            if (pair === "ng") { res += "ᛜ"; i++; continue; }
             res += runesMap[clean[i]] || clean[i];
         }
 
         display.textContent = res;
-        display.classList.remove('forged');
+        display.classList.remove("forged");
         void display.offsetWidth;
-        display.classList.add('forged');
+        display.classList.add("forged");
 
         let hash = 0;
         for (let i = 0; i < clean.length; i++) {
             hash = ((hash << 5) - hash) + clean.charCodeAt(i);
             hash |= 0;
         }
-        const title = MEUTE_TITLES[Math.abs(hash) % MEUTE_TITLES.length];
+        const title = titles[Math.abs(hash) % titles.length];
         if (titleEl) titleEl.textContent = `${raw}, ${title}`;
-        if (copyBtn) copyBtn.style.display = 'block';
+        if (copyBtn) copyBtn.style.display = "block";
     });
 }
 
 function copyRunes(e) {
     if (e) { e.stopPropagation(); e.preventDefault(); }
-    const runes = document.getElementById('rune-display')?.textContent || '';
-    const title = document.getElementById('rune-title')?.textContent || '';
+    const runes = document.getElementById("rune-display")?.textContent || "";
+    const title = document.getElementById("rune-title")?.textContent || "";
     if (!runes) return;
     copyText(`${runes} — ${title} (HydroNeal)`);
 }
 
-// --- RACCOURCIS INPUTS ---
 function initInputs() {
-    const ingInput = document.getElementById('ingredient-input');
+    const ingInput = document.getElementById("ingredient-input");
     if (ingInput) {
-        ingInput.addEventListener('keydown', e => {
-            if (e.key === 'Enter') {
+        ingInput.addEventListener("keydown", e => {
+            if (e.key === "Enter") {
                 e.preventDefault();
                 generateLegend(e);
             }
@@ -612,27 +1516,24 @@ function initInputs() {
 }
 
 function pickIngredient(name) {
-    const inp = document.getElementById('ingredient-input');
+    const inp = document.getElementById("ingredient-input");
     if (inp) {
         inp.value = name;
         inp.focus();
     }
 }
 
-// --- BACKEND IA AVEC TIMEOUT & FALLBACK LOCAL ---
 async function callBackend(prompt) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), BACKEND_TIMEOUT_MS);
-
     try {
-        const response = await fetch(BACKEND_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+        const response = await fetch(DATA.backendUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ prompt }),
             signal: controller.signal
         });
         clearTimeout(timer);
-
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const data = await response.json();
         if (!data.text) throw new Error("Réponse vide");
@@ -644,7 +1545,7 @@ async function callBackend(prompt) {
 }
 
 function parseJsonSafe(rawText) {
-    const cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
+    const cleaned = rawText.replace(/```json/gi, "").replace(/```/g, "").trim();
     const match = cleaned.match(/\{[\s\S]*\}/);
     return JSON.parse(match ? match[0] : cleaned);
 }
@@ -655,7 +1556,7 @@ function typeWriter(text, elementId) {
     if (activeTypeTimers[elementId]) clearTimeout(activeTypeTimers[elementId]);
 
     el.textContent = "";
-    const clean = String(text).replace(/^["«]|["»]$/g, '').replace(/\*/g, '').trim();
+    const clean = String(text).replace(/^["«]|["»]$/g, "").replace(/\*/g, "").trim();
     let i = 0;
 
     function step() {
@@ -668,37 +1569,37 @@ function typeWriter(text, elementId) {
     step();
 }
 
-// --- RUMEURS ---
 function getLocalRumor() {
+    const pool = DATA.fallbackRumors || [];
+    if (!pool.length) return { citation: "Un breuvage digne des rois du Nord.", auteur: "- Un barde" };
     let idx;
     do {
-        idx = Math.floor(Math.random() * FALLBACK_RUMORS.length);
-    } while (idx === lastRumorIdx && FALLBACK_RUMORS.length > 1);
+        idx = Math.floor(Math.random() * pool.length);
+    } while (idx === lastRumorIdx && pool.length > 1);
     lastRumorIdx = idx;
-    return FALLBACK_RUMORS[idx];
+    return pool[idx];
 }
 
 async function generateRumor(e) {
     if (e) { e.stopPropagation(); e.preventDefault(); }
+    const out = document.getElementById("ai-rumor-zone");
+    const loader = document.getElementById("rumor-loader");
+    const status = document.getElementById("rumor-status");
 
-    const out = document.getElementById('ai-rumor-zone');
-    const loader = document.getElementById('rumor-loader');
-    const status = document.getElementById('rumor-status');
-
-    out.style.display = 'none';
-    out.innerHTML = '';
-    loader.style.display = 'block';
+    out.style.display = "none";
+    out.innerHTML = "";
+    loader.style.display = "block";
     status.textContent = "Invocation des esprits de la taverne...";
 
-    const prompt = `Incarne un personnage de fantasy (Nain, Elfe, Voleur ou Sorcier) qui vient de goûter un des breuvages d'HydroNeal (Hydromel Nature, Hydromel Sarrasin, Cidre Baumier, Élixir Citron, Élixir Sapin Baumier ou Potion Skittle). Invente UNE SEULE rumeur courte (1 phrase) drôle ou mystérieuse. Réponds UNIQUEMENT en JSON sous ce format : { "citation": "Le texte de la rumeur ici", "auteur": "- Nom du Personnage, Classe" }`;
+    const names = (DATA.recipes || []).map(r => r.name).join(", ");
+    const prompt = `Incarne un personnage de fantasy (Nain, Elfe, Voleur ou Sorcier) qui vient de goûter un des breuvages d'HydroNeal (${names}). Invente UNE SEULE rumeur courte (1 phrase) drôle ou mystérieuse. Réponds UNIQUEMENT en JSON sous ce format : { "citation": "Le texte de la rumeur ici", "auteur": "- Nom du Personnage, Classe" }`;
 
     const result = await callBackend(prompt);
-    loader.style.display = 'none';
+    loader.style.display = "none";
     status.textContent = "";
 
     let data = null;
     let isLocal = false;
-
     if (result.ok) {
         try { data = parseJsonSafe(result.text); } catch { data = null; }
     }
@@ -707,43 +1608,40 @@ async function generateRumor(e) {
         isLocal = true;
     }
 
-    out.style.display = 'block';
-    const box = document.createElement('div');
-    box.className = 'quote-box';
+    out.style.display = "block";
+    const box = document.createElement("div");
+    box.className = "quote-box";
 
-    const pQuote = document.createElement('p');
-    pQuote.id = 'dynamic-quote-text';
-
-    const spanAuthor = document.createElement('span');
-    spanAuthor.className = 'quote-author';
+    const pQuote = document.createElement("p");
+    pQuote.id = "dynamic-quote-text";
+    const spanAuthor = document.createElement("span");
+    spanAuthor.className = "quote-author";
     spanAuthor.textContent = data.auteur || "- Un habitué de la taverne";
-
     box.append(pQuote, spanAuthor);
 
-    const copyBtn = document.createElement('button');
-    copyBtn.type = 'button';
-    copyBtn.className = 'copy-inline-btn';
-    copyBtn.textContent = 'Copier la rumeur';
-    copyBtn.onclick = ev => {
+    const copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "copy-inline-btn";
+    copyBtn.textContent = "Copier la rumeur";
+    copyBtn.addEventListener("click", ev => {
         ev.stopPropagation();
         copyText(`« ${data.citation} » ${data.auteur}`);
-    };
+    });
     box.appendChild(copyBtn);
 
     if (isLocal) {
-        const tag = document.createElement('div');
-        tag.className = 'source-tag';
+        const tag = document.createElement("div");
+        tag.className = "source-tag";
         tag.textContent = "✦ Tiré des archives du grimoire";
         box.appendChild(tag);
     }
 
     out.appendChild(box);
-    typeWriter(data.citation, 'dynamic-quote-text');
+    typeWriter(data.citation, "dynamic-quote-text");
     playChimeSound();
-    spawnMagicBurst(window.innerWidth * 0.35, window.innerHeight * 0.5, '#f0d283', 20);
+    spawnMagicBurst(window.innerWidth * 0.65, window.innerHeight * 0.5, "#f0d283", 18);
 }
 
-// --- CREUSET DES LÉGENDES ---
 function buildLocalLegend(ingredient) {
     const prefixes = ["Élixir", "Nectar", "Breuvage", "Hydromel", "Philtre"];
     const suffixes = ["de la Lune Boréale", "du Fût Interdit", "des Cimes Sauvages", "de l'Alchimiste", "du Loup d'Argent"];
@@ -773,35 +1671,33 @@ function buildLocalLegend(ingredient) {
 
 async function generateLegend(e) {
     if (e) { e.stopPropagation(); e.preventDefault(); }
-
-    const inp = document.getElementById('ingredient-input');
-    const rawIngredient = inp ? inp.value.trim() : '';
+    const inp = document.getElementById("ingredient-input");
+    const rawIngredient = inp ? inp.value.trim() : "";
     if (!rawIngredient) {
         showToast("Proposez d'abord un ingrédient à l'Alchimiste !");
         inp?.focus();
         return;
     }
 
-    const loader = document.getElementById('legend-loader');
-    const status = document.getElementById('legend-status');
-    const out = document.getElementById('legend-output');
-    const cruciblePage = document.getElementById('crucible-page');
+    const loader = document.getElementById("legend-loader");
+    const status = document.getElementById("legend-status");
+    const out = document.getElementById("legend-output");
+    const cruciblePage = document.getElementById("crucible-page");
 
-    loader.style.display = 'block';
+    loader.style.display = "block";
     status.textContent = "Transmutation en cours dans le creuset...";
-    out.innerHTML = '';
-    cruciblePage?.classList.add('transmuting');
+    out.innerHTML = "";
+    cruciblePage?.classList.add("transmuting");
 
     const prompt = `Agis comme un vieil alchimiste brasseur. L'utilisateur te donne l'ingrédient principal : "${rawIngredient}". Crée une recette d'élixir fermenté magique. 1. Donne un Nom Épique pour la recette. 2. Liste 3 à 5 ingrédients (mélange de fantastique et commun). 3. Décris l'effet magique en une phrase courte. Réponds UNIQUEMENT en JSON sous ce format : { "nom": "Nom de la Recette", "ingredients": ["Ingrédient 1", "Ingrédient 2", "Ingrédient 3"], "description": "Description de l'effet." }`;
 
     const result = await callBackend(prompt);
-    loader.style.display = 'none';
+    loader.style.display = "none";
     status.textContent = "";
-    cruciblePage?.classList.remove('transmuting');
+    cruciblePage?.classList.remove("transmuting");
 
     let data = null;
     let isLocal = false;
-
     if (result.ok) {
         try { data = parseJsonSafe(result.text); } catch { data = null; }
     }
@@ -810,55 +1706,56 @@ async function generateLegend(e) {
         isLocal = true;
     }
 
-    const card = document.createElement('div');
-    card.className = 'recipe-card';
+    const card = document.createElement("div");
+    card.className = "recipe-card";
 
-    const title = document.createElement('h3');
+    const title = document.createElement("h3");
     title.textContent = data.nom;
+    const divider = document.createElement("div");
+    divider.className = "recipe-divider";
 
-    const divider = document.createElement('div');
-    divider.className = 'recipe-divider';
-
-    const ul = document.createElement('ul');
-    ul.className = 'recipe-list';
+    const ul = document.createElement("ul");
+    ul.className = "recipe-list";
     data.ingredients.forEach(ing => {
-        const li = document.createElement('li');
+        const li = document.createElement("li");
         li.textContent = `• ${ing}`;
         ul.appendChild(li);
     });
 
-    const desc = document.createElement('p');
-    desc.id = 'legend-desc';
-    desc.className = 'recipe-desc';
+    const desc = document.createElement("p");
+    desc.id = "legend-desc";
+    desc.className = "recipe-desc";
 
-    const copyBtn = document.createElement('button');
-    copyBtn.type = 'button';
-    copyBtn.className = 'copy-inline-btn';
-    copyBtn.textContent = 'Copier la recette';
-    copyBtn.onclick = ev => {
+    const copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "copy-inline-btn";
+    copyBtn.textContent = "Copier la recette";
+    copyBtn.addEventListener("click", ev => {
         ev.stopPropagation();
-        copyText(`${data.nom}\nIngrédients : ${data.ingredients.join(', ')}\nEffet : ${data.description}`);
-    };
+        copyText(`${data.nom}\nIngrédients : ${data.ingredients.join(", ")}\nEffet : ${data.description}`);
+    });
 
     card.append(title, divider, ul, desc, copyBtn);
 
     if (isLocal) {
-        const tag = document.createElement('div');
-        tag.className = 'source-tag';
+        const tag = document.createElement("div");
+        tag.className = "source-tag";
         tag.textContent = "✦ Formulé par le grimoire local";
         card.appendChild(tag);
     }
 
     out.appendChild(card);
-    typeWriter(data.description, 'legend-desc');
+    typeWriter(data.description, "legend-desc");
     playChimeSound();
-    spawnMagicBurst(window.innerWidth * 0.65, window.innerHeight * 0.5, '#ffaa33', 28);
+    spawnMagicBurst(window.innerWidth * 0.35, window.innerHeight * 0.5, "#ffaa33", 24);
 }
 
-// --- AUDIO, SON DE PARCHEMIN & CARILLON ALCHIMIQUE ---
+// ==========================================================================
+// 12. AUDIO, BRUIT DE PARCHEMIN & CARILLON
+// ==========================================================================
 function initSoundCloud() {
-    const iframe = document.getElementById('sc-player');
-    if (!iframe || typeof SC === 'undefined') return;
+    const iframe = document.getElementById("sc-player");
+    if (!iframe || typeof SC === "undefined") return;
     try {
         scWidget = SC.Widget(iframe);
         scWidget.bind(SC.Widget.Events.PLAY, () => setAudioUI(true));
@@ -868,28 +1765,28 @@ function initSoundCloud() {
 
 function setAudioUI(isPlaying) {
     audioEnabled = isPlaying;
-    const btn = document.getElementById('audio-btn');
+    const btn = document.getElementById("audio-btn");
     if (btn) {
-        btn.textContent = isPlaying ? '🔊' : '🔇';
-        btn.classList.toggle('active', isPlaying);
+        btn.textContent = isPlaying ? "🔊" : "🔇";
+        btn.classList.toggle("active", isPlaying);
     }
 }
 
 function enterSite(withSound = true) {
-    const screen = document.getElementById('start-screen');
+    const screen = document.getElementById("start-screen");
     if (screen) {
-        screen.classList.add('entering');
-        setTimeout(() => screen.remove(), 860);
+        screen.classList.add("entering");
+        setTimeout(() => screen.remove(), 820);
     }
 
-    spawnMagicBurst(window.innerWidth / 2, window.innerHeight / 2, '#f0d283', 38);
+    spawnMagicBurst(window.innerWidth / 2, window.innerHeight / 2, "#f0d283", 34);
 
     if (withSound) {
         setAudioUI(true);
         playChimeSound();
         try {
-            if (!scWidget && typeof SC !== 'undefined') {
-                scWidget = SC.Widget(document.querySelector('#sc-player'));
+            if (!scWidget && typeof SC !== "undefined") {
+                scWidget = SC.Widget(document.querySelector("#sc-player"));
             }
             if (scWidget) {
                 scWidget.setVolume(22);
@@ -902,7 +1799,7 @@ function enterSite(withSound = true) {
 }
 
 function toggleAudio() {
-    if (!scWidget && typeof SC !== 'undefined') initSoundCloud();
+    if (!scWidget && typeof SC !== "undefined") initSoundCloud();
     if (scWidget) {
         if (audioEnabled) {
             scWidget.pause();
@@ -921,7 +1818,7 @@ function getAudioContext() {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) return null;
     if (!audioCtx) audioCtx = new AudioContextClass();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
+    if (audioCtx.state === "suspended") audioCtx.resume();
     return audioCtx;
 }
 
@@ -942,7 +1839,7 @@ function playPaperSound() {
         noise.buffer = buffer;
 
         const filter = ctx.createBiquadFilter();
-        filter.type = 'bandpass';
+        filter.type = "bandpass";
         filter.frequency.value = 1050;
         filter.Q.value = 1.1;
 
@@ -965,20 +1862,22 @@ function playChimeSound() {
         [523.25, 659.25, 783.99].forEach((freq, idx) => {
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
-            osc.type = 'sine';
+            osc.type = "sine";
             osc.frequency.setValueAtTime(freq, now + idx * 0.06);
             gain.gain.setValueAtTime(0.0001, now + idx * 0.06);
-            gain.gain.exponentialRampToValueAtTime(0.06, now + idx * 0.06 + 0.03);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.06 + 0.55);
+            gain.gain.exponentialRampToValueAtTime(0.055, now + idx * 0.06 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.06 + 0.5);
             osc.connect(gain);
             gain.connect(ctx.destination);
             osc.start(now + idx * 0.06);
-            osc.stop(now + idx * 0.06 + 0.6);
+            osc.stop(now + idx * 0.06 + 0.55);
         });
     } catch {}
 }
 
-// --- UTILITAIRES ---
+// ==========================================================================
+// 13. UTILITAIRES
+// ==========================================================================
 function copyText(text) {
     if (navigator.clipboard?.writeText) {
         navigator.clipboard.writeText(text)
@@ -991,15 +1890,15 @@ function copyText(text) {
 
 let toastTimer = null;
 function showToast(message) {
-    const toast = document.getElementById('toast');
+    const toast = document.getElementById("toast");
     if (!toast) return;
     toast.textContent = message;
-    toast.classList.add('show');
+    toast.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 2500);
 }
 
-// Exposition globale
+// Exposition globale (tous les handlers inline HTML)
 window.enterSite = enterSite;
 window.toggleAudio = toggleAudio;
 window.toggle3DMode = toggle3DMode;
@@ -1014,11 +1913,12 @@ window.closeLegalModal = closeLegalModal;
 window.sendRaven = sendRaven;
 window.copyRavenMessage = copyRavenMessage;
 window.copyEmail = copyEmail;
+window.saveGuestbookEntry = saveGuestbookEntry;
+window.copyGuestbookSummary = copyGuestbookSummary;
 window.prevPage = prevPage;
 window.nextPage = nextPage;
 window.goToPage = goToPage;
-window.ribbonJump = ribbonJump;
-window.switchPageTab = switchPageTab;
+window.goToSection = goToSection;
 window.generateRumor = generateRumor;
 window.generateLegend = generateLegend;
 window.pickIngredient = pickIngredient;

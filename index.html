@@ -4,33 +4,37 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HydroNeal – Grimoire 3D d'Alchimie &amp; Fermentations Boréales</title>
-    <meta name="description" content="HydroNeal : hydromels, cidre baumier et élixirs artisanaux brassés dans l'ombre, partagés dans la lumière. Feuilleter le grimoire 3D des 6 cuvées, runes et légendes.">
+    <meta name="description" content="HydroNeal : hydromels, cidre baumier et élixirs artisanaux brassés dans l'ombre, partagés dans la lumière. Feuilleter le grimoire 3D des 6 cuvées, de la Cave, de l'Oracle et du Carnet de Dégustation.">
     <meta name="theme-color" content="#140c07">
 
     <!-- Open Graph -->
     <meta property="og:title" content="HydroNeal – Le Grimoire de l'Alchimiste">
-    <meta property="og:description" content="Brassé dans l'ombre, partagé dans la lumière. Découvrez nos 6 cuvées artisanales : Hydromel Nature, Sarrasin, Cidre Baumier, Élixir Citron, Élixir Sapin Baumier et Potion Skittle.">
-    <meta property="og:image" content="https://www.hydroneal.ca/images/grimoire/couverturegrimoire.png">
+    <meta property="og:description" content="Brassé dans l'ombre, partagé dans la lumière. Découvrez nos 6 cuvées artisanales, consultez l'Oracle des Élixirs et signez le Carnet de Dégustation.">
+    <meta property="og:image" content="https://www.hydroneal.ca/images/grimoire/og-cover.jpg">
     <meta property="og:url" content="https://www.hydroneal.ca/">
     <meta property="og:type" content="website">
 
     <!-- PWA & Favicon -->
-    <link rel="icon" href="images/seals/icone-loup.png" type="image/png">
-    <link rel="apple-touch-icon" href="images/seals/icone-loup.png">
+    <link rel="icon" href="images/seals/favicon-loup.png" type="image/png">
+    <link rel="apple-touch-icon" href="images/seals/favicon-loup.png">
     <link rel="manifest" href="manifest.json">
 
     <!-- Styles -->
     <link rel="stylesheet" href="style.css">
 
-    <!-- Librairies -->
+    <!-- Librairies & Données -->
     <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js" defer></script>
     <script src="https://w.soundcloud.com/player/api.js" defer></script>
+    <script src="data.js" defer></script>
     <script src="script.js" defer></script>
 </head>
 <body>
 
     <!-- Canvas 2D : Braises, poussières d'or et éclats alchimiques -->
     <canvas id="magic-canvas" aria-hidden="true"></canvas>
+
+    <!-- Couche d'effets sceau de cire au clic -->
+    <div id="wax-fx-layer" aria-hidden="true"></div>
 
     <!-- Notification discrète (Toast) -->
     <div id="toast" role="status" aria-live="polite"></div>
@@ -48,11 +52,11 @@
                 <circle cx="110" cy="110" r="95" stroke="#e8c878" stroke-width="1" stroke-dasharray="2 10" opacity="0.65"/>
                 <circle cx="110" cy="110" r="78" stroke="#c89e4c" stroke-width="1.2" opacity="0.4"/>
             </svg>
-            <img src="images/seals/icone-loup.png" alt="Sceau HydroNeal" class="start-emblem">
+            <img src="images/seals/icone-loup.webp" alt="Sceau HydroNeal" class="start-emblem" width="126" height="126">
         </div>
         <h2 class="start-heading">HydroNeal</h2>
         <p class="start-tagline">Grimoire d'Alchimie &amp; Fermentations Boréales</p>
-        <button type="button" class="start-btn" onclick="enterSite(true)">Entrer dans le Royaume</button>
+        <button type="button" class="start-btn wax-trigger" onclick="enterSite(true)">Entrer dans le Royaume</button>
         <p class="start-hint">Active l'ambiance sonore du laboratoire &amp; les effets 3D</p>
         <button type="button" class="start-silent-btn" onclick="enterSite(false)">Entrer en silence</button>
     </div>
@@ -87,22 +91,14 @@
                 <input type="text" id="raven-name" class="raven-input" placeholder="Ex: Elindor le Barde" required maxlength="60">
 
                 <label class="raven-label" for="raven-cuvee">Cuvée concernée</label>
-                <select id="raven-cuvee" class="raven-input">
-                    <option value="Général / Dégustation">Général / Dégustation</option>
-                    <option value="Hydromel Nature (12%)">Hydromel Nature (12%)</option>
-                    <option value="Hydromel Sarrasin (18%)">Hydromel Sarrasin (18%)</option>
-                    <option value="Cidre Baumier (7%)">Cidre Baumier (7%)</option>
-                    <option value="Élixir Citron (12%)">Élixir Citron (12%)</option>
-                    <option value="Élixir Sapin Baumier (18%)">Élixir Sapin Baumier (18%)</option>
-                    <option value="Potion Skittle (12%)">Potion Skittle (12%)</option>
-                </select>
+                <select id="raven-cuvee" class="raven-input"></select>
 
                 <label class="raven-label" for="raven-msg">Votre parchemin</label>
                 <textarea id="raven-msg" class="raven-input raven-textarea" rows="3" placeholder="Partagez vos impressions ou votre requête..." required maxlength="500"></textarea>
 
                 <div class="modal-actions">
-                    <button type="submit" class="btn-rune btn-small">Ouvrir mon courriel</button>
-                    <button type="button" class="btn-rune btn-small btn-secondary" onclick="copyRavenMessage()">Copier le message</button>
+                    <button type="submit" class="btn-rune btn-small wax-trigger">Ouvrir mon courriel</button>
+                    <button type="button" class="btn-rune btn-small btn-secondary wax-trigger" onclick="copyRavenMessage()">Copier le message</button>
                 </div>
             </form>
         </div>
@@ -116,8 +112,8 @@
             <div class="divider">~ ⚖️ ~</div>
             <p><strong>Artisanat &amp; Partage :</strong> HydroNeal est un projet passionné de fermentation artisanale maison né au Québec. Les élixirs présentés dans ce grimoire sont brassés en petits lots pour le plaisir de la découverte et du partage entre amis et proches.</p>
             <p><strong>Dégustation Responsable :</strong> Ce site s'adresse aux personnes majeures (18 ans et plus au Québec). Savourez chaque coupe avec respect et modération.</p>
-            <p><strong>Alchimie Numérique :</strong> Les rumeurs et recettes du Creuset peuvent être invoquées par magie numérique (ou tirées des archives locales du grimoire lorsque les esprits dorment).</p>
-            <button type="button" class="btn-rune btn-small" onclick="closeLegalModal()">J'ai compris le Serment</button>
+            <p><strong>Données &amp; Carnet :</strong> Vos notes du Carnet de Dégustation sont conservées uniquement sur votre appareil (stockage local du navigateur) et ne sont jamais envoyées à un serveur externe sans votre action.</p>
+            <button type="button" class="btn-rune btn-small wax-trigger" onclick="closeLegalModal()">J'ai compris le Serment</button>
         </div>
     </div>
 
@@ -169,7 +165,7 @@
     <!-- En-tête -->
     <header class="title-wrapper">
         <div class="header-crest">
-            <img src="images/seals/icone-loup.png" alt="" class="header-seal" aria-hidden="true">
+            <img src="images/seals/icone-loup.webp" alt="" class="header-seal" aria-hidden="true" width="52" height="52">
         </div>
         <h1 class="main-title">HydroNeal</h1>
         <h3 class="sub-title">Brassé dans l'ombre, partagé dans la lumière</h3>
@@ -182,49 +178,50 @@
                 <!-- Ombre 3D sur la table en chêne -->
                 <div class="book-floor-shadow" aria-hidden="true"></div>
 
-                <!-- Épaisseur 3D des pages empilées + Reliure -->
-                <div class="book-3d-shell">
-                    <div class="book-thickness-left" aria-hidden="true"></div>
-                    <div class="book-thickness-right" aria-hidden="true"></div>
+                <!-- Coque 3D : Épaisseurs dynamiques, reliure et lumière de bougie -->
+                <div class="book-3d-shell" id="book-3d-shell">
+                    <div class="book-thickness-left" id="stack-left" aria-hidden="true"></div>
+                    <div class="book-thickness-right" id="stack-right" aria-hidden="true"></div>
                     <div class="book-thickness-bottom" aria-hidden="true"></div>
                     <div class="book-spine-center" aria-hidden="true"></div>
+                    <div class="book-candlelight" aria-hidden="true"></div>
                     <div class="book-specular" id="book-specular" aria-hidden="true"></div>
 
-                    <!-- Le Livre St.PageFlip (20 pages équilibrées) -->
+                    <!-- Le Grimoire (pages cuvées injectées dynamiquement depuis data.js) -->
                     <div id="book">
 
-                        <!-- 0: COUVERTURE AVANT -->
-                        <div class="page page--cover-front" data-density="hard">
+                        <!-- COUVERTURE AVANT -->
+                        <div class="page page--cover-front" data-density="hard" data-section="cover" data-toc-title="Couverture du Grimoire">
                             <div class="page-content">
                                 <p class="hint">~ Cliquer ou glisser pour ouvrir ~</p>
                             </div>
                         </div>
 
-                        <!-- 1: GARDE & SOMMAIRE RAPIDE (Gauche) -->
-                        <div class="page page--inside-cover page--left">
+                        <!-- GARDE & SOMMAIRE RAPIDE -->
+                        <div class="page page--inside-cover" data-section="garde" data-toc-title="Ex Libris & Garde">
                             <div class="page-content">
                                 <div class="page-body inside-cover-body">
                                     <div class="ex-libris">Ex Libris<br>HydroNeal</div>
-                                    <p class="edition-label">Grimoire Complet — 6 Cuvées</p>
+                                    <p class="edition-label" id="edition-label">Grimoire Complet — 6 Cuvées</p>
                                     <p class="edition-quote">« Ce qui a été fermenté ne peut être désinventé. »</p>
 
                                     <nav class="quick-toc interactive-el" aria-label="Accès rapide aux chapitres">
-                                        <button type="button" onclick="goToPage(2)">I. L'Alchimiste &amp; Le Rituel</button>
-                                        <button type="button" onclick="goToPage(4)">II. L'Index des 6 Cuvées</button>
-                                        <button type="button" onclick="goToPage(11)">III. Rumeurs &amp; Creuset</button>
-                                        <button type="button" onclick="goToPage(13)">IV. Bestiaire &amp; Code</button>
-                                        <button type="button" onclick="goToPage(16)">V. Sceau Runique &amp; Carte</button>
+                                        <button type="button" data-jump-section="histoire">I. L'Alchimiste &amp; Le Rituel</button>
+                                        <button type="button" data-jump-section="index-cuvees">II. L'Index des Cuvées</button>
+                                        <button type="button" data-jump-section="cave">III. Cave &amp; Oracle des Élixirs</button>
+                                        <button type="button" data-jump-section="carnet">IV. Carnet, Rumeurs &amp; Creuset</button>
+                                        <button type="button" data-jump-section="bestiaire">V. Bestiaire, Runes &amp; Carte</button>
                                     </nav>
                                 </div>
-                                <div class="page-footer-bar left-mark">
-                                    <img src="images/seals/icone-loup.png" alt="Sceau Loup" class="corner-seal">
+                                <div class="page-footer-bar">
+                                    <img src="images/seals/icone-loup.webp" alt="Sceau Loup" class="corner-seal" loading="lazy" decoding="async">
                                     <span class="page-num">I</span>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- 2: HISTOIRE (Droite) -->
-                        <div class="page page--right">
+                        <!-- HISTOIRE -->
+                        <div class="page" data-section="histoire" data-toc-title="L'Alchimiste Sauvage">
                             <div class="page-content">
                                 <div class="watermark" aria-hidden="true">H</div>
                                 <div class="page-body">
@@ -234,15 +231,15 @@
                                     <p>Mais l'appel du savoir fut plus fort. Il quitta sa tanière pour rejoindre la Citadelle des Sciences. Là-bas, il troqua sa peau de bête pour la blouse d'érudit, apprenant le langage secret des molécules.</p>
                                     <p>Aujourd'hui, il œuvre dans l'ombre, fusionnant l'instinct animal et la rigueur scientifique. De l'hydromel doré aux résines de sapin baumier, jusqu'aux expériences interdites de la taverne, sa quête est éternelle : capturer la magie boréale en bouteille.</p>
                                 </div>
-                                <div class="page-footer-bar right-mark">
+                                <div class="page-footer-bar">
+                                    <img src="images/seals/icone-loup.webp" alt="Sceau Loup" class="corner-seal" loading="lazy" decoding="async">
                                     <span class="page-num">II</span>
-                                    <img src="images/seals/icone-loup.png" alt="Sceau Loup" class="corner-seal">
                                 </div>
                             </div>
                         </div>
 
-                        <!-- 3: RITUEL (Gauche) -->
-                        <div class="page page--left">
+                        <!-- RITUEL -->
+                        <div class="page" data-section="rituel" data-toc-title="Le Rituel Interdit">
                             <div class="page-content">
                                 <div class="page-body">
                                     <h2>Le Rituel Interdit</h2>
@@ -257,482 +254,119 @@
                                     <p>Au fil des lunes, le breuvage s'éclaircit pour devenir or, émeraude ou améthyste liquide. Seuls les flacons jugés dignes par l'Alchimiste reçoivent leur sceau.</p>
                                 </div>
                                 <div class="page-footer-bar center-mark">
-                                    <img src="images/seals/icone-alchimie.png" alt="Sceau Alchimie" class="center-seal">
+                                    <img src="images/seals/icone-alchimie.webp" alt="Sceau Alchimie" class="center-seal" loading="lazy" decoding="async">
                                     <span class="page-num corner-num-left">III</span>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- 4: INDEX DES 6 ÉLIXIRS (Droite) -->
-                        <div class="page page--right">
+                        <!-- INDEX DES CUVÉES (rempli dynamiquement depuis data.js) -->
+                        <div class="page" data-section="index-cuvees" data-toc-title="Index des Cuvées">
                             <div class="page-content">
                                 <div class="page-body">
                                     <h2>Grimoire des Saveurs</h2>
-                                    <p class="subtitle-note">Choisissez une fiole ou tournez la page pour explorer les 6 cuvées.</p>
-
-                                    <div class="elixir-index-grid">
-
-                                <button type="button" class="elixir-index-card interactive-el" style="--card-color: #a87016;" onclick="goToPage(5)">
-                                    <img src="images/labels/label-nature-front.png" alt="Hydromel Nature" class="index-thumb">
-                                    <div class="index-card-info">
-                                        <span class="index-card-name">🍯 Hydromel Nature</span>
-                                        <span class="index-card-sub">Cuvée de l'Ancêtre</span>
-                                        <span class="index-card-meta">12% Alc./Vol. • Page V</span>
-                                    </div>
-                                </button>
-
-                                <button type="button" class="elixir-index-card interactive-el" style="--card-color: #613318;" onclick="goToPage(6)">
-                                    <img src="images/labels/label-sarrasin-front.png" alt="Hydromel Sarrasin" class="index-thumb">
-                                    <div class="index-card-info">
-                                        <span class="index-card-name">🌑 Hydromel Sarrasin</span>
-                                        <span class="index-card-sub">Cuvée Sarrasin Noir</span>
-                                        <span class="index-card-meta">18% Alc./Vol. • Page VI</span>
-                                    </div>
-                                </button>
-
-                                <button type="button" class="elixir-index-card interactive-el" style="--card-color: #2a5638;" onclick="goToPage(7)">
-                                    <img src="images/labels/label-cidre-baumier-front.png" alt="Cidre Baumier" class="index-thumb">
-                                    <div class="index-card-info">
-                                        <span class="index-card-name">🌲 Cidre Baumier</span>
-                                        <span class="index-card-sub">Le Souffle des Forêts</span>
-                                        <span class="index-card-meta">7% Alc./Vol. • Page VII</span>
-                                    </div>
-                                </button>
-
-                                <button type="button" class="elixir-index-card interactive-el" style="--card-color: #b07600;" onclick="goToPage(8)">
-                                    <img src="images/labels/label-citron-front.png" alt="Élixir Citron" class="index-thumb">
-                                    <div class="index-card-info">
-                                        <span class="index-card-name">☀️ Élixir Citron</span>
-                                        <span class="index-card-sub">Rituel de l'Or Solaire</span>
-                                        <span class="index-card-meta">12% Alc./Vol. • Page VIII</span>
-                                    </div>
-                                </button>
-
-                                <button type="button" class="elixir-index-card interactive-el" style="--card-color: #1d5244;" onclick="goToPage(9)">
-                                    <img src="images/labels/label-sapin-baumier-front.png" alt="Élixir Sapin Baumier" class="index-thumb">
-                                    <div class="index-card-info">
-                                        <span class="index-card-name">🌿 Élixir Sapin Baumier</span>
-                                        <span class="index-card-sub">Esprit des Résines Boréales</span>
-                                        <span class="index-card-meta">18% Alc./Vol. • Page IX</span>
-                                    </div>
-                                </button>
-
-                                <button type="button" class="elixir-index-card interactive-el" style="--card-color: #642b82;" onclick="goToPage(10)">
-                                    <img src="images/labels/label-skittle-front.png" alt="Potion Skittle" class="index-thumb">
-                                    <div class="index-card-info">
-                                        <span class="index-card-name">🌈 Potion Skittle</span>
-                                        <span class="index-card-sub">Transmutation Arc-en-Ciel</span>
-                                        <span class="index-card-meta">12% Alc./Vol. • Page X</span>
-                                    </div>
-                                </button>
-                                    </div>
+                                    <p class="subtitle-note">Choisissez une fiole ou tournez la page pour explorer chaque cuvée.</p>
+                                    <div class="elixir-index-grid" id="elixir-index-grid"></div>
                                 </div>
-                                <div class="page-footer-bar right-mark">
+                                <div class="page-footer-bar">
+                                    <img src="images/seals/icone-grimoire.webp" alt="Sceau Grimoire" class="corner-seal" loading="lazy" decoding="async">
                                     <span class="page-num">IV</span>
-                                    <img src="images/seals/icone-grimoire.png" alt="Sceau Grimoire" class="corner-seal">
                                 </div>
                             </div>
                         </div>
 
+                        <!-- ANCRE D'INJECTION DES PAGES CUVÉES (data.js) -->
+                        <div id="dynamic-recipes-anchor" hidden></div>
 
-                <!-- 5: CUVÉE 1 — HYDROMEL NATURE (Left) -->
-                <div class="page page--left recipe-page" data-recipe-id="nature">
-                    <div class="page-content recipe-themed" style="--elixir-accent: #a87016; --elixir-soft: rgba(168, 112, 22, 0.14);">
-                        <div class="page-body">
-                            <div class="recipe-kicker">Cuvée 1 / 6</div>
-                            <h2 class="recipe-heading">Hydromel Nature</h2>
+                        <!-- LA CAVE DE L'ALCHIMISTE -->
+                        <div class="page" data-section="cave" data-toc-title="La Cave de l'Alchimiste">
+                            <div class="page-content">
+                                <div class="page-body">
+                                    <h2>La Cave de l'Alchimiste</h2>
+                                    <p class="subtitle-note">Inventaire des fûts, réserves rares et prochaines fermentations.</p>
 
-                            <div class="labels-row">
-                                <div class="label-frame interactive-el zoomable" onclick="zoomImage('images/labels/label-nature-front.png', 'Étiquette Face — Hydromel Nature (12% Alc./Vol. • 75 cl)')">
-                                    <img src="images/labels/label-nature-front.png" alt="Étiquette Face — Hydromel Nature" class="label-img">
-                                    <span class="zoom-badge">🔍 Face</span>
-                                </div>
-                                <div class="label-frame interactive-el zoomable" onclick="zoomImage('images/labels/label-nature-back.png', 'Étiquette Dos — Hydromel Nature (12% Alc./Vol. • 75 cl)')">
-                                    <img src="images/labels/label-nature-back.png" alt="Étiquette Dos — Hydromel Nature" class="label-img">
-                                    <span class="zoom-badge">🔍 Dos</span>
-                                </div>
-                            </div>
-
-                            <div class="cuvee-header">
-                                <p class="cuvee-subtitle">🍯 Cuvée de l'Ancêtre</p>
-                                <span class="cuvee-badge">12% Alc./Vol. • 75 cl</span>
-                            </div>
-
-                            <div class="taste-tabs interactive-el" role="tablist">
-                                <button type="button" class="taste-tab active" role="tab" aria-selected="true" onclick="switchPageTab(this, 'notes')">Dégustation</button>
-                                <button type="button" class="taste-tab" role="tab" aria-selected="false" onclick="switchPageTab(this, 'pairings')">Accords &amp; Alchimie</button>
-                            </div>
-
-                            <div class="taste-panel active" data-panel="notes">
-                                <ul class="flavor-list">
-                                    <li><span class="tag">Robe :</span> Dorée et limpide comme un miel d'été.</li>
-                                    <li><span class="tag">Nez :</span> Fleurs sauvages, pollen frais et cire d'abeille.</li>
-                                    <li><span class="tag">Bouche :</span> Douceur naturelle, notes de vanille et de nectar sauvage.</li>
-                                </ul>
-                                <div class="stat-bars">
-                                    <div class="stat-row">
-                                        <span>Douceur</span>
-                                        <div class="stat-track"><div class="stat-fill" data-width="76%" style="width: 76%;"></div></div>
+                                    <div class="cellar-filters interactive-el" id="cellar-filters" role="tablist" aria-label="Filtrer les brassins">
+                                        <button type="button" class="filter-pill active" data-filter="all" role="tab" aria-selected="true">Tous</button>
+                                        <button type="button" class="filter-pill" data-filter="pret" role="tab" aria-selected="false">Prêt à boire</button>
+                                        <button type="button" class="filter-pill" data-filter="rare" role="tab" aria-selected="false">Réserve rare</button>
+                                        <button type="button" class="filter-pill" data-filter="cave" role="tab" aria-selected="false">En cave</button>
+                                        <button type="button" class="filter-pill" data-filter="labo" role="tab" aria-selected="false">Labo</button>
                                     </div>
-                                    <div class="stat-row">
-                                        <span>Floral</span>
-                                        <div class="stat-track"><div class="stat-fill" data-width="88%" style="width: 88%;"></div></div>
-                                    </div>
-                                    <div class="stat-row">
-                                        <span>Puissance</span>
-                                        <div class="stat-track"><div class="stat-fill" data-width="64%" style="width: 64%;"></div></div>
-                                    </div>
-                                </div>
-                            </div>
 
-                            <div class="taste-panel" data-panel="pairings">
-                                <ul class="flavor-list">
-                                    <li><span class="tag">Alchimie :</span> 100% miel brut de fleurs sauvages, eau de source et levures secrètes.</li>
-                                    <li><span class="tag">Service :</span> Frais de cave (10–12 °C), dans un verre tulipe.</li>
-                                    <li><span class="tag">Accords :</span> Brie coulant, noix grillées, poires rôties ou tarte au miel.</li>
-                                </ul>
-                                <p class="taste-quote">« Nectar originel fermenté lentement dans les ombres de la cave selon les rites anciens. »</p>
+                                    <div class="cellar-list" id="cellar-list"></div>
+                                </div>
+                                <div class="page-footer-bar">
+                                    <img src="images/seals/icone-alchimie.webp" alt="Sceau Alchimie" class="corner-seal" loading="lazy" decoding="async">
+                                    <span class="page-num">XI</span>
+                                </div>
                             </div>
                         </div>
-                        <div class="page-footer-bar left-mark">
-                            <img src="images/seals/icone-loup.png" alt="Sceau" class="corner-seal">
-                            <span class="page-num">V</span>
-                        </div>
-                    </div>
-                </div>
 
-                <!-- 6: CUVÉE 2 — HYDROMEL SARRASIN (Right) -->
-                <div class="page page--right recipe-page" data-recipe-id="sarrasin">
-                    <div class="page-content recipe-themed" style="--elixir-accent: #613318; --elixir-soft: rgba(97, 51, 24, 0.15);">
-                        <div class="page-body">
-                            <div class="recipe-kicker">Cuvée 2 / 6</div>
-                            <h2 class="recipe-heading">Hydromel Sarrasin</h2>
+                        <!-- L'ORACLE DES ÉLIXIRS (MINI-QUIZ 3 QUESTIONS) -->
+                        <div class="page" data-section="oracle" data-toc-title="L'Oracle des Élixirs">
+                            <div class="page-content" id="oracle-page-content">
+                                <div class="page-body">
+                                    <h2>L'Oracle des Élixirs</h2>
+                                    <p class="subtitle-note">Répondez à 3 questions pour révéler la cuvée destinée à votre coupe.</p>
 
-                            <div class="labels-row">
-                                <div class="label-frame interactive-el zoomable" onclick="zoomImage('images/labels/label-sarrasin-front.png', 'Étiquette Face — Hydromel Sarrasin (18% Alc./Vol. • 75 cl)')">
-                                    <img src="images/labels/label-sarrasin-front.png" alt="Étiquette Face — Hydromel Sarrasin" class="label-img">
-                                    <span class="zoom-badge">🔍 Face</span>
-                                </div>
-                                <div class="label-frame interactive-el zoomable" onclick="zoomImage('images/labels/label-sarrasin-back.png', 'Étiquette Dos — Hydromel Sarrasin (18% Alc./Vol. • 75 cl)')">
-                                    <img src="images/labels/label-sarrasin-back.png" alt="Étiquette Dos — Hydromel Sarrasin" class="label-img">
-                                    <span class="zoom-badge">🔍 Dos</span>
-                                </div>
-                            </div>
-
-                            <div class="cuvee-header">
-                                <p class="cuvee-subtitle">🌑 Cuvée Sarrasin Noir</p>
-                                <span class="cuvee-badge">18% Alc./Vol. • 75 cl</span>
-                            </div>
-
-                            <div class="taste-tabs interactive-el" role="tablist">
-                                <button type="button" class="taste-tab active" role="tab" aria-selected="true" onclick="switchPageTab(this, 'notes')">Dégustation</button>
-                                <button type="button" class="taste-tab" role="tab" aria-selected="false" onclick="switchPageTab(this, 'pairings')">Accords &amp; Alchimie</button>
-                            </div>
-
-                            <div class="taste-panel active" data-panel="notes">
-                                <ul class="flavor-list">
-                                    <li><span class="tag">Robe :</span> Ambre sombre aux reflets d'ébène.</li>
-                                    <li><span class="tag">Nez :</span> Cuir tanné, mélasse, fumée douce et miel brut.</li>
-                                    <li><span class="tag">Bouche :</span> Caramel brûlé, malt rustique et finale longue et corsée.</li>
-                                </ul>
-                                <div class="stat-bars">
-                                    <div class="stat-row">
-                                        <span>Puissance</span>
-                                        <div class="stat-track"><div class="stat-fill" data-width="95%" style="width: 95%;"></div></div>
+                                    <div class="oracle-progress" aria-label="Progression du quiz">
+                                        <div class="oracle-progress-track">
+                                            <div class="oracle-progress-fill" id="oracle-progress-fill"></div>
+                                        </div>
+                                        <span class="oracle-step-label" id="oracle-step-label">Question 1 / 3</span>
                                     </div>
-                                    <div class="stat-row">
-                                        <span>Caractère</span>
-                                        <div class="stat-track"><div class="stat-fill" data-width="96%" style="width: 96%;"></div></div>
-                                    </div>
-                                    <div class="stat-row">
-                                        <span>Douceur</span>
-                                        <div class="stat-track"><div class="stat-fill" data-width="64%" style="width: 64%;"></div></div>
-                                    </div>
-                                </div>
-                            </div>
 
-                            <div class="taste-panel" data-panel="pairings">
-                                <ul class="flavor-list">
-                                    <li><span class="tag">Alchimie :</span> Miel de sarrasin sauvage, thé noir, eau de source et levures K1-V1116.</li>
-                                    <li><span class="tag">Service :</span> Tempéré frais (12–14 °C), à laisser respirer avant de trinquer.</li>
-                                    <li><span class="tag">Accords :</span> Bleu affiné, cheddar vieilli, gibier braisé ou chocolat noir 70%.</li>
-                                </ul>
-                                <p class="taste-quote">« Idéal pour accompagner un fromage fort ou une victoire difficile. »</p>
+                                    <div id="oracle-stage" class="oracle-stage interactive-el"></div>
+                                </div>
+                                <div class="page-footer-bar">
+                                    <img src="images/seals/icone-loup.webp" alt="Sceau Loup" class="corner-seal" loading="lazy" decoding="async">
+                                    <span class="page-num">XII</span>
+                                </div>
                             </div>
                         </div>
-                        <div class="page-footer-bar right-mark">
-                            <span class="page-num">VI</span>
-                            <img src="images/seals/icone-alchimie.png" alt="Sceau" class="corner-seal">
-                        </div>
-                    </div>
-                </div>
 
-                <!-- 7: CUVÉE 3 — CIDRE BAUMIER (Left) -->
-                <div class="page page--left recipe-page" data-recipe-id="cidre-baumier">
-                    <div class="page-content recipe-themed" style="--elixir-accent: #2a5638; --elixir-soft: rgba(42, 86, 56, 0.15);">
-                        <div class="page-body">
-                            <div class="recipe-kicker">Cuvée 3 / 6</div>
-                            <h2 class="recipe-heading">Cidre Baumier</h2>
+                        <!-- CARNET DE DÉGUSTATION / LIVRE D'OR -->
+                        <div class="page" data-section="carnet" data-toc-title="Carnet de Dégustation">
+                            <div class="page-content">
+                                <div class="page-body">
+                                    <h2>Carnet de Dégustation</h2>
+                                    <p class="subtitle-note">Scellez votre avis sur une cuvée goûtée et partagez votre carte résumé.</p>
 
-                            <div class="labels-row">
-                                <div class="label-frame interactive-el zoomable" onclick="zoomImage('images/labels/label-cidre-baumier-front.png', 'Étiquette Face — Cidre Baumier (7% Alc./Vol. • 75 cl)')">
-                                    <img src="images/labels/label-cidre-baumier-front.png" alt="Étiquette Face — Cidre Baumier" class="label-img">
-                                    <span class="zoom-badge">🔍 Face</span>
+                                    <form id="guestbook-form" class="guestbook-form interactive-el" onsubmit="saveGuestbookEntry(event)">
+                                        <div class="gb-row-2">
+                                            <input type="text" id="gb-author" class="gb-input" placeholder="Votre nom..." required maxlength="32" autocomplete="off">
+                                            <select id="gb-recipe" class="gb-input" aria-label="Cuvée goûtée"></select>
+                                        </div>
+
+                                        <div class="gb-rating-row" id="gb-rating-row" role="radiogroup" aria-label="Note de 1 à 5 runes">
+                                            <span class="gb-rating-label">Note :</span>
+                                            <button type="button" class="rune-star active" data-rating="1" aria-label="1 sur 5">ᛟ</button>
+                                            <button type="button" class="rune-star active" data-rating="2" aria-label="2 sur 5">ᛟ</button>
+                                            <button type="button" class="rune-star active" data-rating="3" aria-label="3 sur 5">ᛟ</button>
+                                            <button type="button" class="rune-star active" data-rating="4" aria-label="4 sur 5">ᛟ</button>
+                                            <button type="button" class="rune-star active" data-rating="5" aria-label="5 sur 5">ᛟ</button>
+                                            <span class="gb-rating-val" id="gb-rating-val">5/5</span>
+                                        </div>
+
+                                        <input type="text" id="gb-comment" class="gb-input" placeholder="Note de dégustation courte (ex: parfait sur du bleu !)" required maxlength="140" autocomplete="off">
+
+                                        <div class="gb-actions">
+                                            <button type="submit" class="btn-rune btn-small wax-trigger">Sceller dans le Carnet</button>
+                                            <button type="button" class="btn-rune btn-small btn-secondary wax-trigger" onclick="copyGuestbookSummary()">📋 Copier le résumé</button>
+                                        </div>
+                                    </form>
+
+                                    <div class="gb-entries" id="gb-entries"></div>
                                 </div>
-                                <div class="label-frame interactive-el zoomable" onclick="zoomImage('images/labels/label-cidre-baumier-back.png', 'Étiquette Dos — Cidre Baumier (7% Alc./Vol. • 75 cl)')">
-                                    <img src="images/labels/label-cidre-baumier-back.png" alt="Étiquette Dos — Cidre Baumier" class="label-img">
-                                    <span class="zoom-badge">🔍 Dos</span>
+                                <div class="page-footer-bar">
+                                    <img src="images/seals/icone-grimoire.webp" alt="Sceau Grimoire" class="corner-seal" loading="lazy" decoding="async">
+                                    <span class="page-num">XIII</span>
                                 </div>
-                            </div>
-
-                            <div class="cuvee-header">
-                                <p class="cuvee-subtitle">🌲 Le Souffle des Forêts</p>
-                                <span class="cuvee-badge">7% Alc./Vol. • 75 cl</span>
-                            </div>
-
-                            <div class="taste-tabs interactive-el" role="tablist">
-                                <button type="button" class="taste-tab active" role="tab" aria-selected="true" onclick="switchPageTab(this, 'notes')">Dégustation</button>
-                                <button type="button" class="taste-tab" role="tab" aria-selected="false" onclick="switchPageTab(this, 'pairings')">Accords &amp; Alchimie</button>
-                            </div>
-
-                            <div class="taste-panel active" data-panel="notes">
-                                <ul class="flavor-list">
-                                    <li><span class="tag">Robe :</span> Or pâle lumineux aux reflets verdoyants.</li>
-                                    <li><span class="tag">Nez :</span> Pomme fraîche du verger, résine de sapin et aiguilles froissées.</li>
-                                    <li><span class="tag">Bouche :</span> Attaque acidulée, fraîcheur boréale, notes boisées et résineuses.</li>
-                                </ul>
-                                <div class="stat-bars">
-                                    <div class="stat-row">
-                                        <span>Fraîcheur</span>
-                                        <div class="stat-track"><div class="stat-fill" data-width="94%" style="width: 94%;"></div></div>
-                                    </div>
-                                    <div class="stat-row">
-                                        <span>Boisé</span>
-                                        <div class="stat-track"><div class="stat-fill" data-width="78%" style="width: 78%;"></div></div>
-                                    </div>
-                                    <div class="stat-row">
-                                        <span>Puissance</span>
-                                        <div class="stat-track"><div class="stat-fill" data-width="42%" style="width: 42%;"></div></div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="taste-panel" data-panel="pairings">
-                                <ul class="flavor-list">
-                                    <li><span class="tag">Alchimie :</span> Jus de pommes fraîches pressées, pousses de sapin baumier et levures 71B.</li>
-                                    <li><span class="tag">Service :</span> Bien frais (6–8 °C) pour exalter les arômes de forêt.</li>
-                                    <li><span class="tag">Accords :</span> Raclette, tomme fermière, porc grillé ou veillée au feu de camp.</li>
-                                </ul>
-                                <p class="taste-quote">« Né de la rencontre entre les vergers d'automne et la forêt boréale. »</p>
                             </div>
                         </div>
-                        <div class="page-footer-bar left-mark">
-                            <img src="images/seals/icone-loup.png" alt="Sceau" class="corner-seal">
-                            <span class="page-num">VII</span>
-                        </div>
-                    </div>
-                </div>
 
-                <!-- 8: CUVÉE 4 — ÉLIXIR CITRON (Right) -->
-                <div class="page page--right recipe-page" data-recipe-id="citron">
-                    <div class="page-content recipe-themed" style="--elixir-accent: #b07600; --elixir-soft: rgba(176, 118, 0, 0.15);">
-                        <div class="page-body">
-                            <div class="recipe-kicker">Cuvée 4 / 6</div>
-                            <h2 class="recipe-heading">Élixir Citron</h2>
-
-                            <div class="labels-row">
-                                <div class="label-frame interactive-el zoomable" onclick="zoomImage('images/labels/label-citron-front.png', 'Étiquette Face — Élixir Citron (12% Alc./Vol. • 50 cl)')">
-                                    <img src="images/labels/label-citron-front.png" alt="Étiquette Face — Élixir Citron" class="label-img">
-                                    <span class="zoom-badge">🔍 Face</span>
-                                </div>
-                                <div class="label-frame interactive-el zoomable" onclick="zoomImage('images/labels/label-citron-back.png', 'Étiquette Dos — Élixir Citron (12% Alc./Vol. • 50 cl)')">
-                                    <img src="images/labels/label-citron-back.png" alt="Étiquette Dos — Élixir Citron" class="label-img">
-                                    <span class="zoom-badge">🔍 Dos</span>
-                                </div>
-                            </div>
-
-                            <div class="cuvee-header">
-                                <p class="cuvee-subtitle">☀️ Rituel de l'Or Solaire</p>
-                                <span class="cuvee-badge">12% Alc./Vol. • 50 cl</span>
-                            </div>
-
-                            <div class="taste-tabs interactive-el" role="tablist">
-                                <button type="button" class="taste-tab active" role="tab" aria-selected="true" onclick="switchPageTab(this, 'notes')">Dégustation</button>
-                                <button type="button" class="taste-tab" role="tab" aria-selected="false" onclick="switchPageTab(this, 'pairings')">Accords &amp; Alchimie</button>
-                            </div>
-
-                            <div class="taste-panel active" data-panel="notes">
-                                <ul class="flavor-list">
-                                    <li><span class="tag">Robe :</span> Jaune vif, or solaire éclatant.</li>
-                                    <li><span class="tag">Nez :</span> Zeste frais, huiles essentielles d'agrumes et touche miellée.</li>
-                                    <li><span class="tag">Bouche :</span> Attaque vive, acidité confite et chaleur alchimique.</li>
-                                </ul>
-                                <div class="stat-bars">
-                                    <div class="stat-row">
-                                        <span>Acidité</span>
-                                        <div class="stat-track"><div class="stat-fill" data-width="90%" style="width: 90%;"></div></div>
-                                    </div>
-                                    <div class="stat-row">
-                                        <span>Fraîcheur</span>
-                                        <div class="stat-track"><div class="stat-fill" data-width="92%" style="width: 92%;"></div></div>
-                                    </div>
-                                    <div class="stat-row">
-                                        <span>Puissance</span>
-                                        <div class="stat-track"><div class="stat-fill" data-width="65%" style="width: 65%;"></div></div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="taste-panel" data-panel="pairings">
-                                <ul class="flavor-list">
-                                    <li><span class="tag">Alchimie :</span> Jus de citron pressé, tanins de thé noir, eau de source et fermentation lente.</li>
-                                    <li><span class="tag">Service :</span> Très frais (6–8 °C), pur ou sur un gros glaçon.</li>
-                                    <li><span class="tag">Accords :</span> Fruits de mer, poissons grillés, tartare ou soleil d'été.</li>
-                                </ul>
-                                <p class="taste-quote">« Une transmutation solaire de pure clarté, vive et désaltérante. »</p>
-                            </div>
-                        </div>
-                        <div class="page-footer-bar right-mark">
-                            <span class="page-num">VIII</span>
-                            <img src="images/seals/icone-alchimie.png" alt="Sceau" class="corner-seal">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 9: CUVÉE 5 — ÉLIXIR SAPIN BAUMIER (Left) -->
-                <div class="page page--left recipe-page" data-recipe-id="sapin-baumier">
-                    <div class="page-content recipe-themed" style="--elixir-accent: #1d5244; --elixir-soft: rgba(29, 82, 68, 0.15);">
-                        <div class="page-body">
-                            <div class="recipe-kicker">Cuvée 5 / 6</div>
-                            <h2 class="recipe-heading">Élixir Sapin Baumier</h2>
-
-                            <div class="labels-row">
-                                <div class="label-frame interactive-el zoomable" onclick="zoomImage('images/labels/label-sapin-baumier-front.png', 'Étiquette Face — Élixir Sapin Baumier (18% Alc./Vol. • 50 cl)')">
-                                    <img src="images/labels/label-sapin-baumier-front.png" alt="Étiquette Face — Élixir Sapin Baumier" class="label-img">
-                                    <span class="zoom-badge">🔍 Face</span>
-                                </div>
-                                <div class="label-frame interactive-el zoomable" onclick="zoomImage('images/labels/label-sapin-baumier-back.png', 'Étiquette Dos — Élixir Sapin Baumier (18% Alc./Vol. • 50 cl)')">
-                                    <img src="images/labels/label-sapin-baumier-back.png" alt="Étiquette Dos — Élixir Sapin Baumier" class="label-img">
-                                    <span class="zoom-badge">🔍 Dos</span>
-                                </div>
-                            </div>
-
-                            <div class="cuvee-header">
-                                <p class="cuvee-subtitle">🌿 Esprit des Résines Boréales</p>
-                                <span class="cuvee-badge">18% Alc./Vol. • 50 cl</span>
-                            </div>
-
-                            <div class="taste-tabs interactive-el" role="tablist">
-                                <button type="button" class="taste-tab active" role="tab" aria-selected="true" onclick="switchPageTab(this, 'notes')">Dégustation</button>
-                                <button type="button" class="taste-tab" role="tab" aria-selected="false" onclick="switchPageTab(this, 'pairings')">Accords &amp; Alchimie</button>
-                            </div>
-
-                            <div class="taste-panel active" data-panel="notes">
-                                <ul class="flavor-list">
-                                    <li><span class="tag">Robe :</span> Reflets d'or vert et d'émeraude boréale.</li>
-                                    <li><span class="tag">Nez :</span> Résine fraîche, sève de pin, menthol sauvage.</li>
-                                    <li><span class="tag">Bouche :</span> Attaque boisée, balsamique, grande longueur forestière.</li>
-                                </ul>
-                                <div class="stat-bars">
-                                    <div class="stat-row">
-                                        <span>Puissance</span>
-                                        <div class="stat-track"><div class="stat-fill" data-width="95%" style="width: 95%;"></div></div>
-                                    </div>
-                                    <div class="stat-row">
-                                        <span>Résineux</span>
-                                        <div class="stat-track"><div class="stat-fill" data-width="94%" style="width: 94%;"></div></div>
-                                    </div>
-                                    <div class="stat-row">
-                                        <span>Longueur</span>
-                                        <div class="stat-track"><div class="stat-fill" data-width="88%" style="width: 88%;"></div></div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="taste-panel" data-panel="pairings">
-                                <ul class="flavor-list">
-                                    <li><span class="tag">Alchimie :</span> Jeunes pousses de sapin baumier printanières, citron, sucre et levures boréales.</li>
-                                    <li><span class="tag">Service :</span> Frais (8–10 °C), en digestif ou à petites gorgées au coin du feu.</li>
-                                    <li><span class="tag">Accords :</span> Chocolat noir, fromages fumés, bûche forestière ou nuit d'hiver.</li>
-                                </ul>
-                                <p class="taste-quote">« L'essence brute des forêts de la meute, fermentée jusqu'à pleine puissance. »</p>
-                            </div>
-                        </div>
-                        <div class="page-footer-bar left-mark">
-                            <img src="images/seals/icone-loup.png" alt="Sceau" class="corner-seal">
-                            <span class="page-num">IX</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 10: CUVÉE 6 — POTION SKITTLE (Right) -->
-                <div class="page page--right recipe-page" data-recipe-id="skittle">
-                    <div class="page-content recipe-themed" style="--elixir-accent: #642b82; --elixir-soft: rgba(100, 43, 130, 0.15);">
-                        <div class="page-body">
-                            <div class="recipe-kicker">Cuvée 6 / 6</div>
-                            <h2 class="recipe-heading">Potion Skittle</h2>
-
-                            <div class="labels-row">
-                                <div class="label-frame interactive-el zoomable" onclick="zoomImage('images/labels/label-skittle-front.png', 'Étiquette Face — Potion Skittle (12% Alc./Vol. • 50 cl)')">
-                                    <img src="images/labels/label-skittle-front.png" alt="Étiquette Face — Potion Skittle" class="label-img">
-                                    <span class="zoom-badge">🔍 Face</span>
-                                </div>
-                                <div class="label-frame interactive-el zoomable" onclick="zoomImage('images/labels/label-skittle-back.png', 'Étiquette Dos — Potion Skittle (12% Alc./Vol. • 50 cl)')">
-                                    <img src="images/labels/label-skittle-back.png" alt="Étiquette Dos — Potion Skittle" class="label-img">
-                                    <span class="zoom-badge">🔍 Dos</span>
-                                </div>
-                            </div>
-
-                            <div class="cuvee-header">
-                                <p class="cuvee-subtitle">🌈 Transmutation Arc-en-Ciel</p>
-                                <span class="cuvee-badge">12% Alc./Vol. • 50 cl</span>
-                            </div>
-
-                            <div class="taste-tabs interactive-el" role="tablist">
-                                <button type="button" class="taste-tab active" role="tab" aria-selected="true" onclick="switchPageTab(this, 'notes')">Dégustation</button>
-                                <button type="button" class="taste-tab" role="tab" aria-selected="false" onclick="switchPageTab(this, 'pairings')">Accords &amp; Alchimie</button>
-                            </div>
-
-                            <div class="taste-panel active" data-panel="notes">
-                                <ul class="flavor-list">
-                                    <li><span class="tag">Robe :</span> Améthyste lumineuse aux reflets magiques.</li>
-                                    <li><span class="tag">Nez :</span> Fruits confits, baies acidulées, agrumes sucrés.</li>
-                                    <li><span class="tag">Bouche :</span> Explosion fruitée, bonbon sauvage, finale acidulée et mystique.</li>
-                                </ul>
-                                <div class="stat-bars">
-                                    <div class="stat-row">
-                                        <span>Fruité</span>
-                                        <div class="stat-track"><div class="stat-fill" data-width="96%" style="width: 96%;"></div></div>
-                                    </div>
-                                    <div class="stat-row">
-                                        <span>Hérésie</span>
-                                        <div class="stat-track"><div class="stat-fill" data-width="100%" style="width: 100%;"></div></div>
-                                    </div>
-                                    <div class="stat-row">
-                                        <span>Puissance</span>
-                                        <div class="stat-track"><div class="stat-fill" data-width="64%" style="width: 64%;"></div></div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="taste-panel" data-panel="pairings">
-                                <ul class="flavor-list">
-                                    <li><span class="tag">Alchimie :</span> Bonbons arc-en-ciel dissous, eau de source et levures alchimiques.</li>
-                                    <li><span class="tag">Service :</span> Très frais (4–6 °C) ou en cocktail (New York Sour / Silver Fizz).</li>
-                                    <li><span class="tag">Accords :</span> Défis de taverne, soirées jeux de rôle et aventuriers téméraires.</li>
-                                </ul>
-                                <p class="taste-quote">« Une hérésie alchimique née d'un défi à la taverne qui défie les lois de la nature. »</p>
-                            </div>
-                        </div>
-                        <div class="page-footer-bar right-mark">
-                            <span class="page-num">X</span>
-                            <img src="images/seals/icone-taverne.png" alt="Sceau" class="corner-seal">
-                        </div>
-                    </div>
-                </div>
-
-                        <!-- 11: RUMEURS (Gauche) -->
-                        <div class="page page--left">
+                        <!-- RUMEURS DE LA TAVERNE -->
+                        <div class="page" data-section="rumeurs" data-toc-title="Rumeurs de la Taverne">
                             <div class="page-content">
                                 <div class="page-body">
                                     <h2>Rumeurs de la Taverne</h2>
@@ -748,20 +382,20 @@
                                     <p id="rumor-status" class="status-hint"></p>
 
                                     <div class="rune-container interactive-el">
-                                        <button type="button" class="btn-rune" onclick="generateRumor(event)">
+                                        <button type="button" class="btn-rune wax-trigger" onclick="generateRumor(event)">
                                             Consulter les Esprits
                                         </button>
                                     </div>
                                 </div>
                                 <div class="page-footer-bar center-mark">
-                                    <img src="images/seals/icone-taverne.png" alt="Sceau Taverne" class="center-seal">
-                                    <span class="page-num corner-num-left">XI</span>
+                                    <img src="images/seals/icone-taverne.webp" alt="Sceau Taverne" class="center-seal" loading="lazy" decoding="async">
+                                    <span class="page-num corner-num-left">XIV</span>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- 12: CREUSET (Droite) -->
-                        <div class="page page--right">
+                        <!-- LE CREUSET DES LÉGENDES -->
+                        <div class="page" data-section="creuset" data-toc-title="Le Creuset des Légendes">
                             <div class="page-content" id="crucible-page">
                                 <div class="page-body">
                                     <h2>Le Creuset des Légendes</h2>
@@ -773,14 +407,14 @@
                                         autocomplete="off">
 
                                     <div class="chip-row interactive-el">
-                                        <button type="button" class="chip-btn" onclick="pickIngredient('Sapin baumier')">Sapin baumier</button>
-                                        <button type="button" class="chip-btn" onclick="pickIngredient('Bleuet & Rooibos')">Bleuet &amp; Rooibos</button>
-                                        <button type="button" class="chip-btn" onclick="pickIngredient('Fleur d'hibiscus')">Hibiscus</button>
-                                        <button type="button" class="chip-btn" onclick="pickIngredient('Sang de Dragon')">Sang de Dragon</button>
+                                        <button type="button" class="chip-btn" data-ingredient="Sapin baumier">Sapin baumier</button>
+                                        <button type="button" class="chip-btn" data-ingredient="Bleuet & Rooibos">Bleuet &amp; Rooibos</button>
+                                        <button type="button" class="chip-btn" data-ingredient="Fleur d'hibiscus">Hibiscus</button>
+                                        <button type="button" class="chip-btn" data-ingredient="Sang de Dragon">Sang de Dragon</button>
                                     </div>
 
                                     <div class="rune-container interactive-el">
-                                        <button type="button" class="btn-rune" onclick="generateLegend(event)">⚗️ Transmuter</button>
+                                        <button type="button" class="btn-rune wax-trigger" onclick="generateLegend(event)">⚗️ Transmuter</button>
                                     </div>
 
                                     <div class="loader" id="legend-loader"></div>
@@ -789,15 +423,15 @@
 
                                     <p class="warning-note">Attention : Les résultats peuvent être instables.</p>
                                 </div>
-                                <div class="page-footer-bar right-mark">
-                                    <span class="page-num">XII</span>
-                                    <img src="images/seals/icone-alchimie.png" alt="Sceau Alchimie" class="corner-seal">
+                                <div class="page-footer-bar">
+                                    <img src="images/seals/icone-alchimie.webp" alt="Sceau Alchimie" class="corner-seal" loading="lazy" decoding="async">
+                                    <span class="page-num">XV</span>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- 13: LE BESTIAIRE (Gauche) -->
-                        <div class="page page--left">
+                        <!-- LE BESTIAIRE -->
+                        <div class="page" data-section="bestiaire" data-toc-title="Le Bestiaire">
                             <div class="page-content">
                                 <div class="page-body">
                                     <h2>Le Bestiaire</h2>
@@ -805,7 +439,7 @@
                                     <p class="subtitle-note">Gardiens des Cuves Souterraines</p>
 
                                     <div class="beast-card">
-                                        <img src="images/bestiary/loup-de-fer.png" class="beast-img zoomable interactive-el" alt="Le Loup de Fer" onclick="zoomImage(this.src, 'Le Loup de Fer — Gardien des Fûts')">
+                                        <img src="images/bestiary/loup-de-fer.webp" class="beast-img zoomable interactive-el" alt="Le Loup de Fer" data-zoom-src="images/bestiary/loup-de-fer.webp" data-zoom-caption="Le Loup de Fer — Gardien des Fûts" loading="lazy" decoding="async">
                                         <div class="beast-info">
                                             <span class="beast-name">Le Loup de Fer</span>
                                             <p class="beast-desc">Esprit protecteur invoqué lors de la pleine lune. On dit qu'il rôde autour des fûts, empêchant le vinaigre de corrompre l'élixir. Son souffle sent le sarrasin brûlé et le sapin.</p>
@@ -817,18 +451,18 @@
                                             <span class="beast-name">La Levure Vorace</span>
                                             <p class="beast-desc">Une colonie d'entités microscopiques insatiables. Elles ne demandent aucun salaire, seulement du sucre et un soupçon de nutriments, et paient leur dette en ivresse divine.</p>
                                         </div>
-                                        <img src="images/bestiary/levure-vorace.png" class="beast-img zoomable interactive-el" alt="La Levure Vorace" onclick="zoomImage(this.src, 'La Levure Vorace — Alchimiste Microscopique')">
+                                        <img src="images/bestiary/levure-vorace.webp" class="beast-img zoomable interactive-el" alt="La Levure Vorace" data-zoom-src="images/bestiary/levure-vorace.webp" data-zoom-caption="La Levure Vorace — Alchimiste Microscopique" loading="lazy" decoding="async">
                                     </div>
                                 </div>
-                                <div class="page-footer-bar left-mark">
-                                    <img src="images/seals/icone-loup.png" alt="Sceau Loup" class="corner-seal">
-                                    <span class="page-num">XIII</span>
+                                <div class="page-footer-bar">
+                                    <img src="images/seals/icone-loup.webp" alt="Sceau Loup" class="corner-seal" loading="lazy" decoding="async">
+                                    <span class="page-num">XVI</span>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- 14: CODE MEUTE (Droite) -->
-                        <div class="page page--right">
+                        <!-- LE CODE DE LA MEUTE -->
+                        <div class="page" data-section="code" data-toc-title="Le Code de la Meute">
                             <div class="page-content">
                                 <div class="page-body">
                                     <h2>Le Code de la Meute</h2>
@@ -849,15 +483,15 @@
                                     <h4>V — L'Honneur</h4>
                                     <p>Si vous renversez une goutte, versez-en une seconde pour la terre. C'est le tribut des anciens.</p>
                                 </div>
-                                <div class="page-footer-bar right-mark">
-                                    <span class="page-num">XIV</span>
-                                    <img src="images/seals/icone-grimoire.png" alt="Sceau Grimoire" class="corner-seal">
+                                <div class="page-footer-bar">
+                                    <img src="images/seals/icone-grimoire.webp" alt="Sceau Grimoire" class="corner-seal" loading="lazy" decoding="async">
+                                    <span class="page-num">XVII</span>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- 15: FAQ (Gauche) -->
-                        <div class="page page--left">
+                        <!-- FOIRE AUX QUÊTES (FAQ) -->
+                        <div class="page" data-section="faq" data-toc-title="Foire Aux Quêtes (FAQ)">
                             <div class="page-content">
                                 <div class="page-body faq-body">
                                     <h2>Foire Aux Quêtes</h2>
@@ -873,7 +507,7 @@
                                     </div>
                                     <div class="faq-item">
                                         <strong>Q: Acceptez-vous les pièces d'or ?</strong>
-                                        <p>R: Nous préférons les virements ou un bon fromage affiné, les coffres sont trop lourds.</p>
+                                        <p>R: Nous préférons un bon fromage affiné ou une bonne histoire, les coffres sont trop lourds.</p>
                                     </div>
                                     <div class="faq-item">
                                         <strong>Q: Effets secondaires notables ?</strong>
@@ -892,15 +526,15 @@
                                         <p>R: Un moine copiste ivre, sous la dictée de l'Alchimiste.</p>
                                     </div>
                                 </div>
-                                <div class="page-footer-bar left-mark">
-                                    <img src="images/seals/icone-loup.png" alt="Sceau Loup" class="corner-seal">
-                                    <span class="page-num">XV</span>
+                                <div class="page-footer-bar">
+                                    <img src="images/seals/icone-loup.webp" alt="Sceau Loup" class="corner-seal" loading="lazy" decoding="async">
+                                    <span class="page-num">XVIII</span>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- 16: RUNES (Droite) -->
-                        <div class="page page--right">
+                        <!-- SCEAU RUNIQUE -->
+                        <div class="page" data-section="runes" data-toc-title="Sceau Runique">
                             <div class="page-content">
                                 <div class="page-body">
                                     <h2>Sceau Runique</h2>
@@ -915,65 +549,80 @@
                                     <div id="rune-title" class="rune-title"></div>
 
                                     <div class="rune-container interactive-el">
-                                        <button type="button" id="copy-rune-btn" class="btn-rune btn-small" onclick="copyRunes(event)" style="display:none;">
+                                        <button type="button" id="copy-rune-btn" class="btn-rune btn-small wax-trigger" onclick="copyRunes(event)" style="display:none;">
                                             Copier mon Sceau
                                         </button>
                                     </div>
                                 </div>
-                                <div class="page-footer-bar right-mark">
-                                    <span class="page-num">XVI</span>
-                                    <img src="images/seals/icone-grimoire.png" alt="Sceau Grimoire" class="corner-seal">
+                                <div class="page-footer-bar">
+                                    <img src="images/seals/icone-grimoire.webp" alt="Sceau Grimoire" class="corner-seal" loading="lazy" decoding="async">
+                                    <span class="page-num">XIX</span>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- 17: CARTE (Gauche) -->
-                        <div class="page page--left">
+                        <!-- LA CARTE DU ROYAUME -->
+                        <div class="page" data-section="carte" data-toc-title="La Carte du Royaume">
                             <div class="page-content">
                                 <div class="page-body">
                                     <h2>La Carte du Royaume</h2>
                                     <div class="divider">~ 🗺️ ~</div>
 
-                                    <img src="images/grimoire/carte-royaume.png" alt="Carte du Royaume Boréal HydroNeal" class="map-image zoomable interactive-el" onclick="zoomImage(this.src, 'La Carte du Royaume Boréal')">
+                                    <img src="images/grimoire/carte-royaume.webp" alt="Carte du Royaume Boréal HydroNeal" class="map-image zoomable interactive-el" data-zoom-src="images/grimoire/carte-royaume.webp" data-zoom-caption="La Carte du Royaume Boréal" loading="lazy" decoding="async">
 
                                     <p class="map-quote">« Tous les chemins mènent à la soif. »</p>
                                     <p>Au-delà des Montagnes de Glace, là où le sarrasin pousse noir et où le sapin baumier parfume le vent, se cache la Chambre de l'Alchimiste.</p>
                                 </div>
-                                <div class="page-footer-bar left-mark">
-                                    <img src="images/seals/icone-loup.png" alt="Sceau Loup" class="corner-seal">
-                                    <span class="page-num">XVII</span>
+                                <div class="page-footer-bar">
+                                    <img src="images/seals/icone-loup.webp" alt="Sceau Loup" class="corner-seal" loading="lazy" decoding="async">
+                                    <span class="page-num">XX</span>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- 18: GARDE FINALE (Droite) -->
-                        <div class="page page--inside-cover page--right">
+                        <!-- GUIDE DE SERVICE & LIENS DIRECTS (QR BOUTEILLES) -->
+                        <div class="page" data-section="service" data-toc-title="Service & Liens Directs">
+                            <div class="page-content">
+                                <div class="page-body">
+                                    <h2>Guide de Service</h2>
+                                    <p class="subtitle-note">Températures idéales &amp; liens directs par bouteille (idéal pour QR code).</p>
+                                    <div class="service-table" id="service-table"></div>
+                                </div>
+                                <div class="page-footer-bar">
+                                    <img src="images/seals/icone-taverne.webp" alt="Sceau Taverne" class="corner-seal" loading="lazy" decoding="async">
+                                    <span class="page-num">XXI</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- GARDE FINALE -->
+                        <div class="page page--inside-cover" data-section="fin" data-toc-title="Le Serment & Fin">
                             <div class="page-content">
                                 <div class="page-body inside-cover-body">
-                                    <img src="images/seals/icone-loup.png" alt="Sceau HydroNeal" class="end-emblem">
+                                    <img src="images/seals/icone-loup.webp" alt="Sceau HydroNeal" class="end-emblem" loading="lazy" decoding="async">
                                     <p class="end-note">
                                         « Fin du Grimoire »<br>
                                         ~<br>
                                         Puisse votre coupe ne jamais être vide.
                                     </p>
                                     <div class="end-actions interactive-el">
-                                        <button type="button" class="btn-rune btn-small" onclick="openContactModal()">
+                                        <button type="button" class="btn-rune btn-small wax-trigger" onclick="openContactModal()">
                                             🪶 Envoyer un Corbeau
                                         </button>
-                                        <button type="button" class="btn-rune btn-small btn-secondary" onclick="goToPage(0)">
+                                        <button type="button" class="btn-rune btn-small btn-secondary wax-trigger" data-jump-section="cover">
                                             Refermer le Grimoire
                                         </button>
                                     </div>
                                 </div>
-                                <div class="page-footer-bar right-mark">
-                                    <span class="page-num">XVIII</span>
-                                    <img src="images/seals/icone-grimoire.png" alt="Sceau Grimoire" class="corner-seal">
+                                <div class="page-footer-bar">
+                                    <img src="images/seals/icone-grimoire.webp" alt="Sceau Grimoire" class="corner-seal" loading="lazy" decoding="async">
+                                    <span class="page-num">XXII</span>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- 19: DOS (Couverture Arrière Rigide) -->
-                        <div class="page page--cover-back" data-density="hard">
+                        <!-- DOS (Couverture Arrière Rigide) -->
+                        <div class="page page--cover-back" data-density="hard" data-section="back">
                             <div class="page-content"></div>
                         </div>
 
@@ -982,17 +631,17 @@
 
                 <!-- Signets 3D en soie qui dépassent du grimoire -->
                 <div class="book-ribbons" aria-label="Signets rapides du grimoire">
-                    <button type="button" class="silk-ribbon ribbon-gold" onclick="ribbonJump(4, '#d4a135')" title="Index des 6 Cuvées">
+                    <button type="button" class="silk-ribbon ribbon-gold wax-trigger" data-jump-section="index-cuvees" data-burst="#d4a135" title="Index des Cuvées">
                         <span>6 Cuvées</span>
                     </button>
-                    <button type="button" class="silk-ribbon ribbon-crimson" onclick="ribbonJump(11, '#b53c24')" title="Rumeurs & Creuset">
-                        <span>Alchimie</span>
+                    <button type="button" class="silk-ribbon ribbon-pine wax-trigger" data-jump-section="cave" data-burst="#3c8057" title="La Cave de l'Alchimiste">
+                        <span>La Cave</span>
                     </button>
-                    <button type="button" class="silk-ribbon ribbon-pine" onclick="ribbonJump(13, '#3c8057')" title="Le Bestiaire & Code">
-                        <span>Bestiaire</span>
+                    <button type="button" class="silk-ribbon ribbon-crimson wax-trigger" data-jump-section="oracle" data-burst="#b53c24" title="L'Oracle des Élixirs">
+                        <span>Oracle</span>
                     </button>
-                    <button type="button" class="silk-ribbon ribbon-violet" onclick="ribbonJump(17, '#8d53b0')" title="La Carte du Royaume">
-                        <span>Carte</span>
+                    <button type="button" class="silk-ribbon ribbon-violet wax-trigger" data-jump-section="carnet" data-burst="#8d53b0" title="Carnet de Dégustation">
+                        <span>Carnet</span>
                     </button>
                 </div>
             </div>
@@ -1000,46 +649,44 @@
 
         <!-- Barre de Navigation Principale -->
         <nav class="book-controls" aria-label="Navigation du grimoire">
-            <button type="button" id="prev-btn" class="nav-btn" onclick="prevPage()" aria-label="Page précédente">❮ Précédent</button>
-            <button type="button" class="nav-btn nav-toc-btn" onclick="openToc()">
+            <button type="button" id="prev-btn" class="nav-btn wax-trigger" onclick="prevPage()" aria-label="Page précédente">❮ Précédent</button>
+            <button type="button" class="nav-btn nav-toc-btn wax-trigger" onclick="openToc()">
                 📜 Sommaire <span id="page-indicator">Couverture</span>
             </button>
-            <button type="button" id="next-btn" class="nav-btn" onclick="nextPage()" aria-label="Page suivante">Suivant ❯</button>
+            <button type="button" id="next-btn" class="nav-btn wax-trigger" onclick="nextPage()" aria-label="Page suivante">Suivant ❯</button>
         </nav>
     </main>
 
-    <!-- Footer Complet (100% liens actifs) -->
+    <!-- Footer Complet (100% boutons dynamiques et fonctionnels) -->
     <footer>
         <div class="footer-content">
             <div class="footer-col">
                 <h4>La Guilde</h4>
-                <button type="button" class="footer-link" onclick="goToPage(2)">L'Alchimiste Sauvage</button>
-                <button type="button" class="footer-link" onclick="goToPage(3)">Le Rituel Interdit</button>
-                <button type="button" class="footer-link" onclick="goToPage(13)">Le Bestiaire</button>
-                <button type="button" class="footer-link" onclick="goToPage(14)">Le Code de la Meute</button>
-                <button type="button" class="footer-link" onclick="goToPage(15)">Foire Aux Quêtes (FAQ)</button>
+                <button type="button" class="footer-link" data-jump-section="histoire">L'Alchimiste Sauvage</button>
+                <button type="button" class="footer-link" data-jump-section="rituel">Le Rituel Interdit</button>
+                <button type="button" class="footer-link" data-jump-section="bestiaire">Le Bestiaire</button>
+                <button type="button" class="footer-link" data-jump-section="code">Le Code de la Meute</button>
+                <button type="button" class="footer-link" data-jump-section="faq">Foire Aux Quêtes (FAQ)</button>
             </div>
             <div class="footer-col">
-                <h4>Les 6 Cuvées</h4>
-                <button type="button" class="footer-link" onclick="goToPage(5)">🍯 Hydromel Nature (12%)</button>
-                <button type="button" class="footer-link" onclick="goToPage(6)">🌑 Hydromel Sarrasin (18%)</button>
-                <button type="button" class="footer-link" onclick="goToPage(7)">🌲 Cidre Baumier (7%)</button>
-                <button type="button" class="footer-link" onclick="goToPage(8)">☀️ Élixir Citron (12%)</button>
-                <button type="button" class="footer-link" onclick="goToPage(9)">🌿 Élixir Sapin Baumier (18%)</button>
-                <button type="button" class="footer-link" onclick="goToPage(10)">🌈 Potion Skittle (12%)</button>
+                <h4>Les Cuvées</h4>
+                <div id="footer-recipes-col"></div>
             </div>
             <div class="footer-col">
                 <h4>Expériences</h4>
-                <button type="button" class="footer-link" onclick="goToPage(4)">Index des 6 Élixirs</button>
-                <button type="button" class="footer-link" onclick="goToPage(11)">Rumeurs de la Taverne</button>
-                <button type="button" class="footer-link" onclick="goToPage(12)">Le Creuset des Légendes</button>
-                <button type="button" class="footer-link" onclick="goToPage(16)">Sceau Runique</button>
-                <button type="button" class="footer-link" onclick="goToPage(17)">La Carte du Royaume</button>
+                <button type="button" class="footer-link" data-jump-section="cave">🕯️ La Cave de l'Alchimiste</button>
+                <button type="button" class="footer-link" data-jump-section="oracle">🔮 L'Oracle des Élixirs</button>
+                <button type="button" class="footer-link" data-jump-section="carnet">✍️ Carnet de Dégustation</button>
+                <button type="button" class="footer-link" data-jump-section="rumeurs">🍺 Rumeurs de la Taverne</button>
+                <button type="button" class="footer-link" data-jump-section="creuset">⚗️ Le Creuset des Légendes</button>
+                <button type="button" class="footer-link" data-jump-section="runes">ᚱ Sceau Runique</button>
+                <button type="button" class="footer-link" data-jump-section="carte">🗺️ La Carte du Royaume</button>
             </div>
             <div class="footer-col">
                 <h4>Contact &amp; Charte</h4>
                 <button type="button" class="footer-link" onclick="openContactModal()">🪶 Envoyer un Corbeau</button>
                 <button type="button" class="footer-link" onclick="copyEmail()">✉️ contact@hydroneal.ca</button>
+                <button type="button" class="footer-link" data-jump-section="service">🍷 Guide de Service &amp; Liens</button>
                 <button type="button" class="footer-link" onclick="openToc()">📜 Ouvrir le Sommaire</button>
                 <button type="button" class="footer-link" onclick="openLegalModal()">⚖️ Charte &amp; Modération</button>
                 <p class="footer-loc">Royaume Boréal, Québec</p>

@@ -8,13 +8,8 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "images/seals/icone-loup.png",
+      "src": "images/seals/favicon-loup.png",
       "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "images/seals/icone-loup.png",
-      "sizes": "512x512",
       "type": "image/png"
     }
   ]
