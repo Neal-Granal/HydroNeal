@@ -36,11 +36,6 @@ body {
     margin: 0;
     padding: 0;
     background-color: var(--bg-dark);
-    background-image:
-        radial-gradient(ellipse at 50% 38%, rgba(201, 134, 46, 0.16) 0%, rgba(40, 21, 10, 0.68) 48%, rgba(8, 5, 3, 0.97) 88%),
-        radial-gradient(circle at 8% 50%, rgba(255, 165, 52, 0.12) 0%, transparent 34%),
-        radial-gradient(circle at 92% 50%, rgba(255, 165, 52, 0.12) 0%, transparent 34%),
-        url('https://www.transparenttextures.com/patterns/dark-leather.png');
     min-height: 100vh;
     display: flex;
     flex-direction: column;
@@ -49,6 +44,52 @@ body {
     overflow-x: hidden;
     color: #efe2c8;
 }
+
+/* --- TABLE D'ALCHIMISTE EN CHÊNE VIEILLI & LAITON INCRUSTÉ --- */
+.desk-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-color: #120a06;
+    background-image:
+        radial-gradient(ellipse at 50% 48%, rgba(196, 126, 38, 0.12) 0%, rgba(12, 7, 4, 0.52) 65%, rgba(4, 2, 1, 0.92) 100%),
+        url('images/decor/alchemist-desk.webp');
+    background-size: cover;
+    background-position: center center;
+}
+
+/* Nappes de lumière de flamme projetées sur la table en bois */
+.desk-fire-ambient {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+        radial-gradient(circle 42vw at 6% 52%, rgba(255, 148, 38, calc(0.24 * var(--fire-l, 0.85))) 0%, rgba(214, 86, 16, calc(0.08 * var(--fire-l, 0.85))) 42%, transparent 72%),
+        radial-gradient(circle 42vw at 94% 52%, rgba(255, 148, 38, calc(0.24 * var(--fire-r, 0.85))) 0%, rgba(214, 86, 16, calc(0.08 * var(--fire-r, 0.85))) 42%, transparent 72%),
+        radial-gradient(ellipse 56vw 40vh at 50% 46%, rgba(255, 178, 66, calc(0.11 * var(--fire-avg, 0.85))) 0%, transparent 70%);
+    transition: opacity 0.15s linear;
+}
+
+/* Fleurons d'angle en laiton forgé autour du bureau */
+.desk-corners {
+    position: fixed;
+    inset: 14px;
+    pointer-events: none;
+    z-index: 4;
+}
+.desk-corner {
+    position: absolute;
+    width: 68px;
+    height: 68px;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.7));
+}
+.desk-corner.c-tl { top: 0; left: 0; }
+.desk-corner.c-tr { top: 0; right: 0; transform: scaleX(-1); }
+.desk-corner.c-bl { bottom: 0; left: 0; transform: scaleY(-1); }
+.desk-corner.c-br { bottom: 0; right: 0; transform: scale(-1); }
+@media (max-width: 900px) { .desk-corners { display: none; } }
 
 /* --- CANVAS PARTICULES MAGIQUES & COUCHE SCEAU DE CIRE --- */
 #magic-canvas {
@@ -405,104 +446,123 @@ h3.sub-title {
     text-shadow: 0 2px 10px rgba(0, 0, 0, 1);
 }
 
-/* --- CHANDELIERS & BOUGIES RÉALISTES --- */
-.candle-container {
+/* --- LUMINAIRES MÉDIÉVAUX RÉALISTES (CHANDELLES / LANTERNES / BRASEROS) --- */
+.fixture-container {
     position: fixed;
-    top: 52%;
+    top: 53%;
     transform: translateY(-50%);
-    z-index: 6;
+    z-index: 7;
     pointer-events: none;
+    width: 150px;
+    height: 360px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
-.candle-left { left: 4%; }
-.candle-right { right: 4%; }
-@media (max-width: 1260px) { .candle-container { display: none; } }
+.fixture-left { left: clamp(8px, 3.2vw, 56px); }
+.fixture-right { right: clamp(8px, 3.2vw, 56px); }
+@media (max-width: 1220px) { .fixture-container { display: none; } }
 
-.candle-item { position: relative; display: flex; flex-direction: column; align-items: center; }
+/* Halo atmosphérique chaud synchronisé avec le Firelight Engine */
+.fixture-halo {
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    width: 310px;
+    height: 310px;
+    transform: translateX(-50%) scale(var(--halo-scale, 1));
+    background: radial-gradient(
+        circle,
+        rgba(255, 204, 102, 0.34) 0%,
+        rgba(255, 136, 36, 0.16) 34%,
+        rgba(198, 72, 14, 0.05) 62%,
+        transparent 76%
+    );
+    opacity: var(--halo-alpha, 0.85);
+    pointer-events: none;
+    will-change: transform, opacity;
+}
 
-.candle-wax {
+.fixture-variant {
     position: relative;
-    width: 36px;
+    width: 100%;
+    height: 100%;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+/* Affichage selon le mode d'éclairage actif sur body */
+body:not([data-light-mode]) .variant-candles,
+body[data-light-mode="candles"] .variant-candles { display: flex; }
+body[data-light-mode="lanterns"] .variant-lanterns { display: flex; align-items: flex-start; }
+body[data-light-mode="braziers"] .variant-braziers { display: flex; }
+
+.fixture-svg {
+    width: 136px;
+    height: auto;
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.78));
+}
+
+.flame-canvas {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    pointer-events: none;
+    z-index: 4;
+}
+
+/* Position précise du canvas de flamme sur la mèche de la chandelle */
+.variant-candles .flame-canvas {
+    top: -22px;
+    width: 124px;
+    height: 165px;
+}
+
+/* Lueur translucide interne dans la cire d'abeille (pilotée par --wax-glow) */
+.candle-subsurface {
+    opacity: var(--wax-glow, 0.78);
+}
+
+/* Mode 2 : Lanterne suspendue avec balancement pendulaire lent */
+.lantern-pendulum {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    transform-origin: top center;
+    animation: lanternSwing 7.5s ease-in-out infinite;
+}
+.fixture-right .lantern-pendulum { animation-delay: -3.2s; }
+
+@keyframes lanternSwing {
+    0%, 100% { transform: rotate(-2.2deg); }
+    50% { transform: rotate(2.4deg); }
+}
+
+.lantern-svg { width: 140px; }
+.lantern-flame-canvas {
+    top: 104px;
+    width: 108px;
     height: 128px;
-    background: linear-gradient(90deg, #b8a07a 0%, #efe1c2 38%, #c9b087 72%, #7c6244 100%);
-    border-radius: 5px 5px 2px 2px;
-    box-shadow: inset 0 8px 14px rgba(255, 195, 90, 0.45), inset 0 -22px 28px rgba(34, 18, 8, 0.75);
+    z-index: 3;
 }
-.wax-drip {
-    position: absolute;
-    top: 2px;
-    background: linear-gradient(to bottom, #f2e4c7, #c2a880);
-    border-radius: 0 0 8px 8px;
-}
-.wax-drip.d1 { left: 6px; width: 6px; height: 26px; }
-.wax-drip.d2 { right: 8px; width: 5px; height: 18px; }
-
-.candle-holder {
-    width: 58px;
-    height: 16px;
-    background: linear-gradient(90deg, #5a4018, #d4af5e, #8a6421, #4a3312);
-    border-radius: 4px 4px 10px 10px;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.85);
-    margin-top: -2px;
+.lantern-glass-glow {
+    opacity: var(--wax-glow, 0.85);
 }
 
-.candle-wick { width: 2.5px; height: 12px; background: #1a110a; margin-bottom: -3px; position: relative; z-index: 2; }
-
-.candle-flame {
-    position: relative;
-    width: 17px;
-    height: 44px;
-    background: radial-gradient(ellipse at 50% 72%, #ffffff 0%, #fff1a8 30%, #ff9d1c 70%, rgba(255, 87, 34, 0) 100%);
-    border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
-    margin-bottom: -8px;
-    transform-origin: bottom center;
-    animation: flameDance 0.18s ease-in-out infinite alternate;
-    box-shadow: 0 -4px 16px rgba(255, 168, 38, 0.85), 0 -10px 36px rgba(255, 98, 28, 0.55);
+/* Mode 3 : Brasero runique */
+.brazier-svg { width: 148px; }
+.brazier-flame-canvas {
+    top: 56px;
+    width: 146px;
+    height: 176px;
 }
-.candle-flame-core {
-    position: absolute;
-    bottom: 5px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 6px;
-    height: 15px;
-    background: #fffdf0;
-    border-radius: 50%;
-    opacity: 0.9;
-}
-
-.candle-glow {
-    width: 220px;
-    height: 220px;
-    background: radial-gradient(circle, rgba(255, 168, 52, 0.22) 0%, rgba(255, 118, 28, 0.06) 45%, transparent 72%);
-    position: absolute;
-    top: -85px;
-    left: 50%;
-    transform: translateX(-50%);
-    animation: glowPulse 2.8s ease-in-out infinite;
-}
-
-.candle-smoke {
-    position: absolute;
-    top: -54px;
-    width: 12px;
-    height: 45px;
-    background: radial-gradient(ellipse at center, rgba(240, 224, 198, 0.14) 0%, transparent 70%);
-    filter: blur(5px);
-    animation: smokeWisp 4s ease-in-out infinite;
-}
-
-@keyframes flameDance {
-    0% { transform: scale(0.96, 1.02) rotate(-2.4deg); }
-    100% { transform: scale(1.05, 0.97) rotate(2.4deg); }
-}
-@keyframes glowPulse {
-    0%, 100% { opacity: 0.72; transform: translateX(-50%) scale(0.96); }
-    50% { opacity: 1; transform: translateX(-50%) scale(1.12); }
-}
-@keyframes smokeWisp {
-    0% { transform: translateY(0) translateX(0) scale(0.8); opacity: 0; }
-    40% { opacity: 0.48; }
-    100% { transform: translateY(-38px) translateX(10px) scale(1.6); opacity: 0; }
+.brazier-coals {
+    opacity: var(--wax-glow, 0.88);
 }
 
 /* --- SCÈNE 3D DU GRIMOIRE (ÉPAISSEURS DYNAMIQUES & LUMIÈRE DE BOUGIE) --- */
@@ -531,8 +591,9 @@ h3.sub-title {
     display: flex;
     flex-direction: column;
     align-items: center;
-    transform-style: preserve-3d;
-    transform: rotateX(var(--tilt-x, 2.5deg)) rotateY(var(--tilt-y, 0deg)) scale(var(--book-scale, 1));
+    /* transform-style: flat empêche le bug de transparence/Z-fighting de St.PageFlip lors du feuilletage */
+    transform-style: flat;
+    transform: rotateX(var(--tilt-x, 2.2deg)) rotateY(var(--tilt-y, 0deg)) scale(var(--book-scale, 1));
     transition: transform 0.14s ease-out;
     will-change: transform;
 }
@@ -548,15 +609,16 @@ h3.sub-title {
 
 .book-floor-shadow {
     position: absolute;
-    bottom: -24px;
+    bottom: -26px;
     left: 50%;
-    transform: translateX(-50%) translateZ(-40px);
-    width: 86%;
-    height: 54px;
-    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.45) 55%, transparent 78%);
-    filter: blur(12px);
+    transform: translateX(calc(-50% + var(--shadow-shift, 0px)));
+    width: 88%;
+    height: 58px;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.52) 55%, transparent 78%);
+    filter: blur(14px);
     pointer-events: none;
-    transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+    z-index: 0;
+    transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .book-3d-rig.is-closed-front .book-floor-shadow,
 .book-3d-rig.is-closed-back .book-floor-shadow {
@@ -568,7 +630,8 @@ h3.sub-title {
     width: 100%;
     display: flex;
     justify-content: center;
-    transform-style: preserve-3d;
+    transform-style: flat;
+    isolation: isolate;
 }
 
 /* Épaisseur basse feuilletée */
@@ -639,20 +702,20 @@ h3.sub-title {
     opacity: 0.94;
 }
 
-/* Reliure centrale ombrée */
+/* Reliure centrale ombrée (glisse dynamiquement selon la flamme la plus vive) */
 .book-spine-center {
     position: absolute;
     top: 0;
     bottom: 0;
     left: 50%;
-    transform: translateX(-50%);
-    width: 30px;
+    transform: translateX(calc(-50% + var(--spine-shift, 0px)));
+    width: 34px;
     background: linear-gradient(
         to right,
         transparent 0%,
-        rgba(28, 16, 6, 0.3) 36%,
-        rgba(10, 5, 2, 0.58) 50%,
-        rgba(28, 16, 6, 0.3) 64%,
+        rgba(26, 14, 5, 0.28) 34%,
+        rgba(8, 4, 1, 0.56) 50%,
+        rgba(26, 14, 5, 0.28) 66%,
         transparent 100%
     );
     pointer-events: none;
@@ -662,40 +725,80 @@ h3.sub-title {
 }
 .book-3d-rig.is-open .book-spine-center { opacity: 1; }
 
-/* Lumière de bougie dansante sur le parchemin (GPU-only opacity animation) */
-.book-candlelight {
+/* --- ÉCLAIRAGE RÉALISTE PAR LES FLAMMES SUR LE GRIMOIRE --- */
+/* Conçu sans mix-blend-mode sur les pages pour garantir 0% de transparence au feuilletage */
+.book-fire-overlay {
     position: absolute;
-    inset: 0;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(var(--book-half-w, 480px) * 2);
+    max-width: 100%;
     pointer-events: none;
     z-index: 28;
-    background:
-        radial-gradient(ellipse 42% 65% at 6% 48%, rgba(255, 184, 72, 0.16) 0%, transparent 72%),
-        radial-gradient(ellipse 42% 65% at 94% 48%, rgba(255, 174, 62, 0.15) 0%, transparent 72%);
-    mix-blend-mode: soft-light;
-    opacity: 0.6;
-    animation: parchmentCandleDance 3.4s ease-in-out infinite alternate;
+    border-radius: 4px;
+    overflow: hidden;
 }
 
-@keyframes parchmentCandleDance {
-    0% { opacity: 0.42; }
-    35% { opacity: 0.82; }
-    65% { opacity: 0.55; }
-    100% { opacity: 0.92; }
-}
-
-/* Reflet spéculaire dynamique suivant la souris */
-.book-specular {
+.book-fire-left,
+.book-fire-right,
+.book-fire-rim {
     position: absolute;
     inset: 0;
     pointer-events: none;
-    z-index: 30;
+}
+
+/* Faisceau chaud projeté par la flamme gauche sur la page gauche et le cuir */
+.book-fire-left {
+    background: radial-gradient(
+        ellipse 62% 84% at var(--fire-lx, 4%) 48%,
+        rgba(255, 198, 92, 0.30) 0%,
+        rgba(255, 142, 36, 0.14) 38%,
+        rgba(196, 78, 12, 0.04) 68%,
+        transparent 88%
+    );
+    opacity: var(--fire-l, 0.85);
+}
+
+/* Faisceau chaud projeté par la flamme droite sur la page droite et le cuir */
+.book-fire-right {
+    background: radial-gradient(
+        ellipse 62% 84% at var(--fire-rx, 96%) 48%,
+        rgba(255, 198, 92, 0.30) 0%,
+        rgba(255, 142, 36, 0.14) 38%,
+        rgba(196, 78, 12, 0.04) 68%,
+        transparent 88%
+    );
+    opacity: var(--fire-r, 0.85);
+}
+
+/* Reflet doré chaud sur les bordures et ferrures en laiton du grimoire */
+.book-fire-rim {
+    box-shadow:
+        inset 18px 0 36px rgba(255, 166, 52, calc(0.16 * var(--fire-l, 0.85))),
+        inset -18px 0 36px rgba(255, 166, 52, calc(0.16 * var(--fire-r, 0.85))),
+        inset 0 12px 26px rgba(255, 190, 88, calc(0.08 * var(--fire-avg, 0.85))),
+        inset 0 -16px 32px rgba(22, 10, 4, 0.24);
+}
+
+/* Reflet spéculaire discret suivant la souris */
+.book-specular {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(var(--book-half-w, 480px) * 2);
+    max-width: 100%;
+    pointer-events: none;
+    z-index: 29;
     border-radius: 4px;
     background: radial-gradient(
-        circle 380px at var(--glow-x, 50%) var(--glow-y, 30%),
-        rgba(255, 224, 152, 0.13) 0%,
-        transparent 68%
+        circle 340px at var(--glow-x, 50%) var(--glow-y, 32%),
+        rgba(255, 232, 174, 0.10) 0%,
+        transparent 66%
     );
-    mix-blend-mode: soft-light;
 }
 
 /* --- SIGNETS 3D EN SOIE --- */
@@ -745,8 +848,44 @@ h3.sub-title {
     50% { transform: rotate(1.3deg); }
 }
 
-/* --- LIVRE & PAGES PARCHEMIN --- */
-#book { position: relative; z-index: 10; }
+/* --- LIVRE & PAGES PARCHEMIN (100% OPAQUES LORS DU FEUILLETAGE) --- */
+#book {
+    position: relative;
+    z-index: 10;
+    isolation: isolate;
+    transform-style: flat !important;
+}
+
+/* Règles critiques St.PageFlip : empêche toute transparence pendant le flip */
+.stf__parent,
+.stf__wrapper,
+.stf__block {
+    transform-style: flat !important;
+    isolation: isolate;
+}
+
+.stf__item,
+#book .page {
+    background-color: #ebdcb9 !important;
+    opacity: 1 !important;
+    backface-visibility: hidden !important;
+    -webkit-backface-visibility: hidden !important;
+}
+
+.stf__item.page--cover-front,
+.stf__item.page--cover-back,
+.stf__item.page--inside-cover,
+#book .page.page--cover-front,
+#book .page.page--cover-back,
+#book .page.page--inside-cover {
+    background-color: #1e120a !important;
+}
+
+/* Enrichit l'ombre de pliure des pages tournées */
+.stf__hardShadow,
+.stf__hardInnerShadow {
+    pointer-events: none;
+}
 
 body.fallback-mode #book {
     display: grid;
@@ -819,8 +958,8 @@ body.fallback-mode .book-spine-center { display: none; }
 .page-reveal .page-body > *:nth-child(5) { animation-delay: 0.2s; }
 
 @keyframes pageContentIn {
-    from { opacity: 0.35; transform: translateY(6px); }
-    to { opacity: 1; transform: translateY(0); }
+    from { transform: translateY(5px); filter: brightness(0.95); }
+    to { transform: translateY(0); filter: brightness(1); }
 }
 
 .watermark {
@@ -1863,5 +2002,5 @@ footer {
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
-    #magic-canvas, .book-candlelight { display: none; }
+    #magic-canvas, .flame-canvas { display: none; }
 }

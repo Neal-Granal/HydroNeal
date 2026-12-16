@@ -41,10 +41,19 @@ let currentCellarFilter = "all";
 const tiltState = { targetX: 2.5, targetY: 0, curX: 2.5, curY: 0, glowX: 50, glowY: 32 };
 
 // --- INITIALISATION ---
+const LIGHT_MODE_KEY = "hydroneal_light_mode_v7";
+const LIGHT_MODES = [
+    { id: "candles", icon: "🕯️", label: "Chandelles d'Alchimiste" },
+    { id: "lanterns", icon: "🏮", label: "Lanternes Boréales" },
+    { id: "braziers", icon: "🔥", label: "Braseros Runiques" }
+];
+let currentLightModeIdx = 0;
+
 document.addEventListener("DOMContentLoaded", () => {
     buildDynamicBookContent();
     initBook();
     initMagicCanvas();
+    initFirelightEngine();
     init3DParallax();
     initLabel3DTilt();
     initDelegatedEvents();
@@ -623,8 +632,10 @@ function initBook() {
             maxWidth: 540,
             minHeight: 460,
             maxHeight: 760,
-            maxShadowOpacity: 0.52,
+            drawShadow: true,
+            maxShadowOpacity: 0.68,
             showCover: true,
+            showPageCorners: true,
             usePortrait: true,
             flippingTime: 820,
             mobileScrollSupport: false
@@ -1898,7 +1909,279 @@ function showToast(message) {
     toastTimer = setTimeout(() => toast.classList.remove("show"), 2500);
 }
 
+
+// ==========================================================================
+// 14. MOTEUR DE FLAMMES RÉALISTES & ÉCLAIRAGE DYNAMIQUE SUR LE GRIMOIRE (v7)
+// ==========================================================================
+const fireState = {
+    t: 0,
+    left: { intensity: 0.88, sway: 0, stretch: 1, gust: 0, gustTarget: 0, smoke: [], sparks: [] },
+    right: { intensity: 0.88, sway: 0, stretch: 1, gust: 0, gustTarget: 0, smoke: [], sparks: [] }
+};
+
+function applyLightMode(idx, announce = false) {
+    currentLightModeIdx = ((idx % LIGHT_MODES.length) + LIGHT_MODES.length) % LIGHT_MODES.length;
+    const mode = LIGHT_MODES[currentLightModeIdx];
+    document.body.dataset.lightMode = mode.id;
+
+    const btn = document.getElementById("light-mode-btn");
+    if (btn) {
+        btn.textContent = mode.icon;
+        btn.title = `Éclairage actif : ${mode.label} (cliquer pour changer)`;
+    }
+    try { localStorage.setItem(LIGHT_MODE_KEY, mode.id); } catch {}
+    if (announce) {
+        showToast(`Éclairage : ${mode.icon} ${mode.label}`);
+        spawnMagicBurst(window.innerWidth - 42, window.innerHeight - 132, "#f0b84c", 18);
+    }
+}
+
+function cycleLightMode() {
+    applyLightMode(currentLightModeIdx + 1, true);
+}
+
+function initFirelightEngine() {
+    // Restaurer le mode d'éclairage sauvegardé
+    try {
+        const saved = localStorage.getItem(LIGHT_MODE_KEY);
+        const foundIdx = LIGHT_MODES.findIndex(m => m.id === saved);
+        applyLightMode(foundIdx >= 0 ? foundIdx : 0, false);
+    } catch {
+        applyLightMode(0, false);
+    }
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+        // État statique doux sans animation
+        syncFirelightCSS(0.86, 0.86, 0, 0);
+        return;
+    }
+
+    let lastTime = performance.now();
+
+    function frame(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        if (!document.hidden) {
+            fireState.t += dt;
+            updateFlamePhysics(fireState.left, fireState.t, 0.0);
+            updateFlamePhysics(fireState.right, fireState.t, 4.17);
+
+            const modeId = LIGHT_MODES[currentLightModeIdx].id;
+            const L = fireState.left;
+            const R = fireState.right;
+
+            // Boost légèrement la vivacité en mode brasero
+            const modeBoost = modeId === "braziers" ? 1.12 : (modeId === "lanterns" ? 0.94 : 1.0);
+            syncFirelightCSS(L.intensity * modeBoost, R.intensity * modeBoost, L.sway, R.sway);
+
+            // Dessiner uniquement les 2 canvas visibles sur grand écran
+            if (window.innerWidth > 1220) {
+                renderFixtureFlame(`flame-canvas-${modeId}-left`, L, modeId, dt);
+                renderFixtureFlame(`flame-canvas-${modeId}-right`, R, modeId, dt);
+            }
+        }
+        requestAnimationFrame(frame);
+    }
+
+    requestAnimationFrame(frame);
+}
+
+function updateFlamePhysics(f, t, phaseOffset) {
+    const p = t + phaseOffset;
+    // Somme d'harmoniques irrationnelles pour un scintillement organique non-répétitif
+    const slow = Math.sin(p * 1.73) * 0.11 + Math.sin(p * 2.89) * 0.06;
+    const med = Math.sin(p * 6.41) * 0.055 + Math.cos(p * 9.13) * 0.04;
+    const micro = Math.sin(p * 17.3) * 0.028;
+
+    // Micro-courants d'air aléatoires
+    if (Math.random() < 0.025) {
+        f.gustTarget = (Math.random() - 0.5) * 1.4;
+    } else {
+        f.gustTarget *= 0.96;
+    }
+    f.gust += (f.gustTarget - f.gust) * 0.08;
+
+    f.intensity = Math.max(0.60, Math.min(1.18, 0.88 + slow + med + micro - Math.abs(f.gust) * 0.08));
+    f.sway = Math.sin(p * 2.35) * 4.2 + Math.cos(p * 5.7) * 2.1 + f.gust * 8.5;
+    f.stretch = 0.92 + (f.intensity - 0.6) * 0.36;
+}
+
+function syncFirelightCSS(lInt, rInt, lSway, rSway) {
+    const avg = (lInt + rInt) * 0.5;
+    const diff = lInt - rInt; // positif => flamme gauche plus vive => ombre pousse vers la droite
+
+    const desk = document.getElementById("desk-fire-ambient");
+    if (desk) {
+        desk.style.setProperty("--fire-l", lInt.toFixed(3));
+        desk.style.setProperty("--fire-r", rInt.toFixed(3));
+        desk.style.setProperty("--fire-avg", avg.toFixed(3));
+    }
+
+    const shell = document.getElementById("book-3d-shell");
+    if (shell) {
+        shell.style.setProperty("--fire-l", lInt.toFixed(3));
+        shell.style.setProperty("--fire-r", rInt.toFixed(3));
+        shell.style.setProperty("--fire-avg", avg.toFixed(3));
+        shell.style.setProperty("--fire-lx", `${(4 + lSway * 0.35).toFixed(1)}%`);
+        shell.style.setProperty("--fire-rx", `${(96 + rSway * 0.35).toFixed(1)}%`);
+        shell.style.setProperty("--spine-shift", `${(diff * 11).toFixed(2)}px`);
+    }
+
+    const rig = document.getElementById("book-3d-rig");
+    if (rig) {
+        rig.style.setProperty("--shadow-shift", `${(diff * 16).toFixed(1)}px`);
+    }
+
+    const fixL = document.getElementById("fixture-left");
+    if (fixL) {
+        fixL.style.setProperty("--wax-glow", Math.min(1, lInt * 0.88).toFixed(3));
+        fixL.style.setProperty("--halo-alpha", Math.min(1, lInt * 0.86).toFixed(3));
+        fixL.style.setProperty("--halo-scale", (0.94 + lInt * 0.12).toFixed(3));
+    }
+
+    const fixR = document.getElementById("fixture-right");
+    if (fixR) {
+        fixR.style.setProperty("--wax-glow", Math.min(1, rInt * 0.88).toFixed(3));
+        fixR.style.setProperty("--halo-alpha", Math.min(1, rInt * 0.86).toFixed(3));
+        fixR.style.setProperty("--halo-scale", (0.94 + rInt * 0.12).toFixed(3));
+    }
+}
+
+function drawRealisticTeardropFlame(ctx, bx, by, w, h, sway, intensity) {
+    // 1. Halo externe ambré doux
+    const halo = ctx.createRadialGradient(bx + sway * 0.3, by - h * 0.45, 2, bx + sway * 0.3, by - h * 0.45, h * 1.15);
+    halo.addColorStop(0, `rgba(255, 200, 96, ${0.42 * intensity})`);
+    halo.addColorStop(0.45, `rgba(255, 120, 24, ${0.18 * intensity})`);
+    halo.addColorStop(1, "rgba(255, 80, 0, 0)");
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(bx + sway * 0.3, by - h * 0.45, h * 1.15, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2. Langue externe ambre-orange (courbe de Bézier organique)
+    const tipX = bx + sway;
+    const tipY = by - h;
+    const outerGrad = ctx.createLinearGradient(bx, by, tipX, tipY);
+    outerGrad.addColorStop(0, "rgba(220, 74, 10, 0.92)");
+    outerGrad.addColorStop(0.28, "rgba(255, 134, 24, 0.95)");
+    outerGrad.addColorStop(0.68, "rgba(255, 205, 82, 0.92)");
+    outerGrad.addColorStop(1, "rgba(255, 238, 168, 0.25)");
+
+    ctx.fillStyle = outerGrad;
+    ctx.beginPath();
+    ctx.moveTo(bx, by + 3);
+    ctx.bezierCurveTo(bx - w * 1.15, by - h * 0.18, bx - w * 0.85 + sway * 0.45, by - h * 0.68, tipX, tipY);
+    ctx.bezierCurveTo(bx + w * 0.85 + sway * 0.45, by - h * 0.68, bx + w * 1.15, by - h * 0.18, bx, by + 3);
+    ctx.closePath();
+    ctx.fill();
+
+    // 3. Cœur incandescent blanc-crème
+    const innerH = h * 0.62;
+    const innerW = w * 0.56;
+    const innerGrad = ctx.createLinearGradient(bx, by, bx + sway * 0.45, by - innerH);
+    innerGrad.addColorStop(0, "rgba(255, 255, 242, 0.98)");
+    innerGrad.addColorStop(0.55, "rgba(255, 242, 186, 0.95)");
+    innerGrad.addColorStop(1, "rgba(255, 198, 72, 0.05)");
+
+    ctx.fillStyle = innerGrad;
+    ctx.beginPath();
+    ctx.moveTo(bx, by);
+    ctx.bezierCurveTo(bx - innerW, by - innerH * 0.22, bx - innerW * 0.65 + sway * 0.25, by - innerH * 0.72, bx + sway * 0.45, by - innerH);
+    ctx.bezierCurveTo(bx + innerW * 0.65 + sway * 0.25, by - innerH * 0.72, bx + innerW, by - innerH * 0.22, bx, by);
+    ctx.closePath();
+    ctx.fill();
+
+    // 4. Base bleu-cobalt de combustion réaliste autour de la mèche
+    const blueGrad = ctx.createRadialGradient(bx, by + 1, 1, bx, by - 2, w * 0.62);
+    blueGrad.addColorStop(0, "rgba(110, 175, 255, 0.85)");
+    blueGrad.addColorStop(0.55, "rgba(58, 92, 220, 0.45)");
+    blueGrad.addColorStop(1, "rgba(40, 60, 180, 0)");
+    ctx.fillStyle = blueGrad;
+    ctx.beginPath();
+    ctx.ellipse(bx, by - 1, w * 0.52, w * 0.34, 0, 0, Math.PI * 2);
+    ctx.fill();
+}
+
+function renderFixtureFlame(canvasId, f, modeId, dt) {
+    const cnv = document.getElementById(canvasId);
+    if (!cnv) return;
+    const ctx = cnv.getContext("2d");
+    if (!ctx) return;
+
+    const W = cnv.width;
+    const H = cnv.height;
+    ctx.clearRect(0, 0, W, H);
+
+    const cx = W * 0.5;
+
+    if (modeId === "candles") {
+        const baseY = H * 0.86;
+        // Volutes de fumée fine au-dessus de la flamme
+        if (Math.random() < 0.22) {
+            f.smoke.push({
+                x: cx + f.sway * 0.85,
+                y: baseY - 68 * f.stretch,
+                vx: (Math.random() - 0.5) * 8 + f.sway * 0.35,
+                vy: -(24 + Math.random() * 18),
+                r: 3 + Math.random() * 4,
+                alpha: 0.14
+            });
+        }
+        for (let i = f.smoke.length - 1; i >= 0; i--) {
+            const s = f.smoke[i];
+            s.x += s.vx * dt;
+            s.y += s.vy * dt;
+            s.r += 11 * dt;
+            s.alpha -= 0.09 * dt;
+            if (s.alpha <= 0) { f.smoke.splice(i, 1); continue; }
+            ctx.fillStyle = `rgba(225, 206, 178, ${s.alpha.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        drawRealisticTeardropFlame(ctx, cx, baseY, 17 * (0.94 + f.intensity * 0.08), 64 * f.stretch, f.sway, f.intensity);
+
+    } else if (modeId === "lanterns") {
+        const baseY = H * 0.72;
+        drawRealisticTeardropFlame(ctx, cx, baseY, 15, 48 * f.stretch, f.sway * 0.55, f.intensity);
+
+    } else if (modeId === "braziers") {
+        const baseY = H * 0.86;
+        // 3 flammes entrelacées jaillissant des braises
+        drawRealisticTeardropFlame(ctx, cx - 22, baseY + 4, 15, 50 * f.stretch, f.sway * 0.8 - 3, f.intensity * 0.88);
+        drawRealisticTeardropFlame(ctx, cx + 22, baseY + 4, 15, 52 * f.stretch, f.sway * 0.8 + 3, f.intensity * 0.88);
+        drawRealisticTeardropFlame(ctx, cx, baseY, 22, 74 * f.stretch, f.sway * 1.15, f.intensity);
+
+        // Étincelles montantes du brasero
+        if (Math.random() < 0.32) {
+            f.sparks.push({
+                x: cx + (Math.random() - 0.5) * 44,
+                y: baseY - 12,
+                vx: (Math.random() - 0.5) * 26 + f.sway * 0.7,
+                vy: -(48 + Math.random() * 44),
+                r: 1.2 + Math.random() * 1.6,
+                alpha: 1
+            });
+        }
+        for (let i = f.sparks.length - 1; i >= 0; i--) {
+            const sp = f.sparks[i];
+            sp.x += sp.vx * dt;
+            sp.y += sp.vy * dt;
+            sp.alpha -= 0.75 * dt;
+            if (sp.alpha <= 0) { f.sparks.splice(i, 1); continue; }
+            ctx.fillStyle = `rgba(255, 214, 112, ${sp.alpha.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+}
+
 // Exposition globale (tous les handlers inline HTML)
+window.cycleLightMode = cycleLightMode;
 window.enterSite = enterSite;
 window.toggleAudio = toggleAudio;
 window.toggle3DMode = toggle3DMode;

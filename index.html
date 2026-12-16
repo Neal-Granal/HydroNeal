@@ -30,6 +30,16 @@
 </head>
 <body>
 
+    <!-- Fond & Ambiance de la Table d'Alchimiste -->
+    <div class="desk-backdrop" aria-hidden="true"></div>
+    <div class="desk-fire-ambient" id="desk-fire-ambient" aria-hidden="true"></div>
+    <div class="desk-corners" aria-hidden="true">
+        <svg class="desk-corner c-tl" viewBox="0 0 90 90" fill="none"><path d="M4,86 L4,14 Q4,4 14,4 L86,4 M14,62 L14,14 L62,14 M4,28 Q20,28 28,4" stroke="#c9a24b" stroke-width="1.6" opacity="0.42"/><circle cx="14" cy="14" r="3" fill="#c9a24b" opacity="0.55"/></svg>
+        <svg class="desk-corner c-tr" viewBox="0 0 90 90" fill="none"><path d="M4,86 L4,14 Q4,4 14,4 L86,4 M14,62 L14,14 L62,14 M4,28 Q20,28 28,4" stroke="#c9a24b" stroke-width="1.6" opacity="0.42"/><circle cx="14" cy="14" r="3" fill="#c9a24b" opacity="0.55"/></svg>
+        <svg class="desk-corner c-bl" viewBox="0 0 90 90" fill="none"><path d="M4,86 L4,14 Q4,4 14,4 L86,4 M14,62 L14,14 L62,14 M4,28 Q20,28 28,4" stroke="#c9a24b" stroke-width="1.6" opacity="0.42"/><circle cx="14" cy="14" r="3" fill="#c9a24b" opacity="0.55"/></svg>
+        <svg class="desk-corner c-br" viewBox="0 0 90 90" fill="none"><path d="M4,86 L4,14 Q4,4 14,4 L86,4 M14,62 L14,14 L62,14 M4,28 Q20,28 28,4" stroke="#c9a24b" stroke-width="1.6" opacity="0.42"/><circle cx="14" cy="14" r="3" fill="#c9a24b" opacity="0.55"/></svg>
+    </div>
+
     <!-- Canvas 2D : Braises, poussières d'or et éclats alchimiques -->
     <canvas id="magic-canvas" aria-hidden="true"></canvas>
 
@@ -117,35 +127,343 @@
         </div>
     </div>
 
-    <!-- Décors : Chandeliers en laiton & Bougies Réalistes -->
-    <div class="candle-container candle-left" aria-hidden="true">
-        <div class="candle-item">
-            <div class="candle-smoke"></div>
-            <div class="candle-glow"></div>
-            <div class="candle-flame">
-                <div class="candle-flame-core"></div>
+    <!-- Décors : Luminaires Médiévaux Réalistes (Chandelles / Lanternes / Braseros) -->
+
+    <!-- Luminaire left (3 modes : Chandelle / Lanterne / Brasero) -->
+    <div class="fixture-container fixture-left" id="fixture-left" aria-hidden="true">
+        <div class="fixture-halo" id="halo-left"></div>
+
+        <!-- MODE 1 : CHANDELLE D'ALCHIMISTE ULTRA-RÉALISTE -->
+        <div class="fixture-variant variant-candles">
+            <canvas class="flame-canvas" id="flame-canvas-candles-left" width="180" height="240"></canvas>
+            <svg class="fixture-svg candle-svg" viewBox="0 0 130 350" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="waxBodyL" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#8b704e"/>
+                        <stop offset="18%" stop-color="#d7c29c"/>
+                        <stop offset="44%" stop-color="#f5e7c9"/>
+                        <stop offset="72%" stop-color="#cbb288"/>
+                        <stop offset="100%" stop-color="#5d462b"/>
+                    </linearGradient>
+                    <radialGradient id="waxGlowL" cx="50%" cy="6%" r="62%">
+                        <stop offset="0%" stop-color="#ffe082" stop-opacity="0.92"/>
+                        <stop offset="35%" stop-color="#ff9824" stop-opacity="0.52"/>
+                        <stop offset="72%" stop-color="#c95a10" stop-opacity="0.14"/>
+                        <stop offset="100%" stop-color="#c95a10" stop-opacity="0"/>
+                    </radialGradient>
+                    <linearGradient id="waxDripL" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#fbf1da"/>
+                        <stop offset="55%" stop-color="#dfc9a0"/>
+                        <stop offset="100%" stop-color="#9e825a"/>
+                    </linearGradient>
+                    <linearGradient id="brassL" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#3c290d"/>
+                        <stop offset="22%" stop-color="#a88034"/>
+                        <stop offset="46%" stop-color="#efd082"/>
+                        <stop offset="68%" stop-color="#9b7329"/>
+                        <stop offset="88%" stop-color="#523812"/>
+                        <stop offset="100%" stop-color="#2b1c08"/>
+                    </linearGradient>
+                    <linearGradient id="brassDarkL" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#241706"/>
+                        <stop offset="35%" stop-color="#7c5a1e"/>
+                        <stop offset="55%" stop-color="#c49b46"/>
+                        <stop offset="100%" stop-color="#221506"/>
+                    </linearGradient>
+                </defs>
+
+                <!-- Ombre portée sous le chandelier -->
+                <ellipse cx="65" cy="340" rx="48" ry="8" fill="rgba(0,0,0,0.68)"/>
+
+                <!-- Mèche tressée + braise incandescente -->
+                <path d="M65,134 Q63,124 65,116" stroke="#1e130c" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+                <circle cx="65" cy="116" r="2.2" fill="#ff7324"/>
+
+                <!-- Cierge en cire d'abeille -->
+                <path d="M38,142 Q65,152 92,142 L91,252 Q65,258 39,252 Z" fill="url(#waxBodyL)"/>
+                <!-- Cratère supérieur de cire fondue luisante -->
+                <ellipse cx="65" cy="142" rx="27" ry="6.5" fill="#d2b687"/>
+                <ellipse cx="65" cy="142.5" rx="21" ry="4.5" fill="#f7dca0" opacity="0.88"/>
+                <!-- Lueur translucide interne (Subsurface Scattering pilotée en temps réel) -->
+                <path class="candle-subsurface" d="M38,142 Q65,152 92,142 L91,235 Q65,241 39,235 Z" fill="url(#waxGlowL)"/>
+                <!-- Coulées de cire organiques -->
+                <path d="M38,144 C38,162 44,174 44,186 C44,193 49,193 49,185 C49,171 53,163 55,152 C59,165 62,196 62,208 C62,216 68,216 68,207 C68,189 72,168 76,154 C80,162 84,178 84,188 C84,194 89,194 89,186 C89,172 92,158 92,144 Z" fill="url(#waxDripL)" opacity="0.92"/>
+
+                <!-- Bobèche (coupelle en laiton) -->
+                <path d="M24,250 Q65,264 106,250 L100,260 Q65,271 30,260 Z" fill="url(#brassL)"/>
+                <ellipse cx="65" cy="250" rx="41" ry="6" fill="url(#brassDarkL)"/>
+                <ellipse cx="65" cy="250" rx="34" ry="4" fill="#d9b464" opacity="0.35"/>
+
+                <!-- Colonne tournée en laiton antique -->
+                <path d="M54,262 L76,262 L72,276 L58,276 Z" fill="url(#brassDarkL)"/>
+                <ellipse cx="65" cy="278" rx="14" ry="6" fill="url(#brassL)"/>
+                <path d="M57,282 C52,294 53,308 48,318 L82,318 C77,308 78,294 73,282 Z" fill="url(#brassL)"/>
+                <ellipse cx="65" cy="298" rx="12" ry="4.2" fill="url(#brassDarkL)"/>
+
+                <!-- Socle mouluré -->
+                <path d="M32,318 Q65,310 98,318 L108,332 Q65,342 22,332 Z" fill="url(#brassL)"/>
+                <path d="M22,332 Q65,342 108,332 L110,338 Q65,348 20,338 Z" fill="url(#brassDarkL)"/>
+            </svg>
+        </div>
+
+        <!-- MODE 2 : LANTERNE BORÉALE SUSPENDUE -->
+        <div class="fixture-variant variant-lanterns">
+            <div class="lantern-pendulum">
+                <canvas class="flame-canvas lantern-flame-canvas" id="flame-canvas-lanterns-left" width="160" height="190"></canvas>
+                <svg class="fixture-svg lantern-svg" viewBox="0 0 140 330" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="ironL" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#171310"/>
+                            <stop offset="45%" stop-color="#3c332c"/>
+                            <stop offset="75%" stop-color="#221c18"/>
+                            <stop offset="100%" stop-color="#0d0a08"/>
+                        </linearGradient>
+                        <radialGradient id="glassGlowL" cx="50%" cy="56%" r="58%">
+                            <stop offset="0%" stop-color="#ffea9e" stop-opacity="0.92"/>
+                            <stop offset="48%" stop-color="#f59a2e" stop-opacity="0.55"/>
+                            <stop offset="100%" stop-color="#6b290c" stop-opacity="0.22"/>
+                        </radialGradient>
+                    </defs>
+                    <!-- Chaîne de suspension -->
+                    <rect x="67" y="0" width="6" height="18" rx="3" fill="none" stroke="#8a6c34" stroke-width="2.5"/>
+                    <rect x="67" y="14" width="6" height="18" rx="3" fill="none" stroke="#634b21" stroke-width="2.5"/>
+                    <rect x="67" y="28" width="6" height="18" rx="3" fill="none" stroke="#8a6c34" stroke-width="2.5"/>
+                    <circle cx="70" cy="52" r="9" fill="none" stroke="#c89e4c" stroke-width="3.2"/>
+
+                    <!-- Chapeau / dôme de la lanterne -->
+                    <path d="M56,60 L84,60 L96,82 L44,82 Z" fill="url(#ironL)" stroke="#8e6c2b" stroke-width="1.2"/>
+                    <path d="M28,96 Q70,74 112,96 L116,104 L24,104 Z" fill="url(#ironL)" stroke="#b8903c" stroke-width="1.4"/>
+
+                    <!-- Vitres ambrées illuminées -->
+                    <polygon class="lantern-glass-glow" points="34,104 106,104 98,254 42,254" fill="url(#glassGlowL)"/>
+                    <!-- Reflet sur verre soufflé -->
+                    <polygon points="40,108 55,108 51,248 44,248" fill="rgba(255,246,214,0.16)"/>
+
+                    <!-- Armature en fer forgé & croisillons -->
+                    <polygon points="34,104 106,104 98,254 42,254" fill="none" stroke="#2c241e" stroke-width="4"/>
+                    <line x1="56" y1="104" x2="58" y2="254" stroke="#2a211b" stroke-width="3"/>
+                    <line x1="84" y1="104" x2="82" y2="254" stroke="#2a211b" stroke-width="3"/>
+                    <line x1="38" y1="178" x2="102" y2="178" stroke="#8e6c2b" stroke-width="1.5" opacity="0.7"/>
+
+                    <!-- Socle & pointe décorative -->
+                    <path d="M28,254 L112,254 L102,272 L38,272 Z" fill="url(#ironL)" stroke="#b8903c" stroke-width="1.4"/>
+                    <path d="M56,272 L84,272 L70,296 Z" fill="#8a6828"/>
+                    <circle cx="70" cy="298" r="4" fill="#d9b464"/>
+                </svg>
             </div>
-            <div class="candle-wick"></div>
-            <div class="candle-wax">
-                <span class="wax-drip d1"></span>
-                <span class="wax-drip d2"></span>
-            </div>
-            <div class="candle-holder"></div>
+        </div>
+
+        <!-- MODE 3 : BRASERO RUNIQUE EN BRONZE -->
+        <div class="fixture-variant variant-braziers">
+            <canvas class="flame-canvas brazier-flame-canvas" id="flame-canvas-braziers-left" width="190" height="230"></canvas>
+            <svg class="fixture-svg brazier-svg" viewBox="0 0 150 320" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="bronzeL" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#2a190a"/>
+                        <stop offset="28%" stop-color="#8b5f25"/>
+                        <stop offset="52%" stop-color="#d9ae58"/>
+                        <stop offset="78%" stop-color="#6b4719"/>
+                        <stop offset="100%" stop-color="#1e1207"/>
+                    </linearGradient>
+                    <radialGradient id="coalGlowL" cx="50%" cy="55%" r="55%">
+                        <stop offset="0%" stop-color="#fff0a6"/>
+                        <stop offset="38%" stop-color="#ff6e1a"/>
+                        <stop offset="78%" stop-color="#7c1608"/>
+                        <stop offset="100%" stop-color="#240905"/>
+                    </radialGradient>
+                </defs>
+                <!-- Ombre -->
+                <ellipse cx="75" cy="308" rx="54" ry="8" fill="rgba(0,0,0,0.72)"/>
+
+                <!-- Lit de braises incandescentes -->
+                <ellipse class="brazier-coals" cx="75" cy="186" rx="48" ry="13" fill="url(#coalGlowL)"/>
+                <circle cx="58" cy="184" r="7" fill="#3a160c"/>
+                <circle cx="74" cy="181" r="8" fill="#4f1c0d"/>
+                <circle cx="91" cy="185" r="7" fill="#32120a"/>
+                <circle cx="67" cy="187" r="4" fill="#ff9f38" opacity="0.85"/>
+                <circle cx="83" cy="186" r="4.5" fill="#ffae42" opacity="0.85"/>
+
+                <!-- Vasque en bronze gravée de runes -->
+                <path d="M18,186 Q75,202 132,186 L120,224 Q75,244 30,224 Z" fill="url(#bronzeL)" stroke="#3b240c" stroke-width="1.5"/>
+                <path d="M14,182 L136,182 L132,190 L18,190 Z" fill="url(#bronzeL)"/>
+                <!-- Runes gravées -->
+                <text x="75" y="216" text-anchor="middle" fill="#f3cf7a" font-size="14" opacity="0.72" letter-spacing="8">ᚺ ᛟ ᚱ</text>
+
+                <!-- Trépied forgé -->
+                <path d="M46,226 L30,304 L40,304 L55,230 Z" fill="#2c2119" stroke="#856221" stroke-width="1"/>
+                <path d="M104,226 L120,304 L110,304 L95,230 Z" fill="#2c2119" stroke="#856221" stroke-width="1"/>
+                <path d="M70,232 L70,302 L80,302 L80,232 Z" fill="#211812" stroke="#6d4f1a" stroke-width="1"/>
+                <ellipse cx="75" cy="270" rx="34" ry="5" fill="none" stroke="#9b7329" stroke-width="3"/>
+            </svg>
         </div>
     </div>
-    <div class="candle-container candle-right" aria-hidden="true">
-        <div class="candle-item">
-            <div class="candle-smoke"></div>
-            <div class="candle-glow"></div>
-            <div class="candle-flame">
-                <div class="candle-flame-core"></div>
+
+    <!-- Luminaire right (3 modes : Chandelle / Lanterne / Brasero) -->
+    <div class="fixture-container fixture-right" id="fixture-right" aria-hidden="true">
+        <div class="fixture-halo" id="halo-right"></div>
+
+        <!-- MODE 1 : CHANDELLE D'ALCHIMISTE ULTRA-RÉALISTE -->
+        <div class="fixture-variant variant-candles">
+            <canvas class="flame-canvas" id="flame-canvas-candles-right" width="180" height="240"></canvas>
+            <svg class="fixture-svg candle-svg" viewBox="0 0 130 350" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="waxBodyR" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#8b704e"/>
+                        <stop offset="18%" stop-color="#d7c29c"/>
+                        <stop offset="44%" stop-color="#f5e7c9"/>
+                        <stop offset="72%" stop-color="#cbb288"/>
+                        <stop offset="100%" stop-color="#5d462b"/>
+                    </linearGradient>
+                    <radialGradient id="waxGlowR" cx="50%" cy="6%" r="62%">
+                        <stop offset="0%" stop-color="#ffe082" stop-opacity="0.92"/>
+                        <stop offset="35%" stop-color="#ff9824" stop-opacity="0.52"/>
+                        <stop offset="72%" stop-color="#c95a10" stop-opacity="0.14"/>
+                        <stop offset="100%" stop-color="#c95a10" stop-opacity="0"/>
+                    </radialGradient>
+                    <linearGradient id="waxDripR" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#fbf1da"/>
+                        <stop offset="55%" stop-color="#dfc9a0"/>
+                        <stop offset="100%" stop-color="#9e825a"/>
+                    </linearGradient>
+                    <linearGradient id="brassR" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#3c290d"/>
+                        <stop offset="22%" stop-color="#a88034"/>
+                        <stop offset="46%" stop-color="#efd082"/>
+                        <stop offset="68%" stop-color="#9b7329"/>
+                        <stop offset="88%" stop-color="#523812"/>
+                        <stop offset="100%" stop-color="#2b1c08"/>
+                    </linearGradient>
+                    <linearGradient id="brassDarkR" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#241706"/>
+                        <stop offset="35%" stop-color="#7c5a1e"/>
+                        <stop offset="55%" stop-color="#c49b46"/>
+                        <stop offset="100%" stop-color="#221506"/>
+                    </linearGradient>
+                </defs>
+
+                <!-- Ombre portée sous le chandelier -->
+                <ellipse cx="65" cy="340" rx="48" ry="8" fill="rgba(0,0,0,0.68)"/>
+
+                <!-- Mèche tressée + braise incandescente -->
+                <path d="M65,134 Q63,124 65,116" stroke="#1e130c" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+                <circle cx="65" cy="116" r="2.2" fill="#ff7324"/>
+
+                <!-- Cierge en cire d'abeille -->
+                <path d="M38,142 Q65,152 92,142 L91,252 Q65,258 39,252 Z" fill="url(#waxBodyR)"/>
+                <!-- Cratère supérieur de cire fondue luisante -->
+                <ellipse cx="65" cy="142" rx="27" ry="6.5" fill="#d2b687"/>
+                <ellipse cx="65" cy="142.5" rx="21" ry="4.5" fill="#f7dca0" opacity="0.88"/>
+                <!-- Lueur translucide interne (Subsurface Scattering pilotée en temps réel) -->
+                <path class="candle-subsurface" d="M38,142 Q65,152 92,142 L91,235 Q65,241 39,235 Z" fill="url(#waxGlowR)"/>
+                <!-- Coulées de cire organiques -->
+                <path d="M38,144 C38,160 42,178 42,194 C42,201 47,201 47,192 C47,175 51,162 54,151 C58,160 61,176 61,185 C61,192 66,192 66,184 C66,170 71,161 75,152 C79,166 82,198 82,211 C82,218 88,218 88,209 C88,188 92,164 92,144 Z" fill="url(#waxDripR)" opacity="0.92"/>
+
+                <!-- Bobèche (coupelle en laiton) -->
+                <path d="M24,250 Q65,264 106,250 L100,260 Q65,271 30,260 Z" fill="url(#brassR)"/>
+                <ellipse cx="65" cy="250" rx="41" ry="6" fill="url(#brassDarkR)"/>
+                <ellipse cx="65" cy="250" rx="34" ry="4" fill="#d9b464" opacity="0.35"/>
+
+                <!-- Colonne tournée en laiton antique -->
+                <path d="M54,262 L76,262 L72,276 L58,276 Z" fill="url(#brassDarkR)"/>
+                <ellipse cx="65" cy="278" rx="14" ry="6" fill="url(#brassR)"/>
+                <path d="M57,282 C52,294 53,308 48,318 L82,318 C77,308 78,294 73,282 Z" fill="url(#brassR)"/>
+                <ellipse cx="65" cy="298" rx="12" ry="4.2" fill="url(#brassDarkR)"/>
+
+                <!-- Socle mouluré -->
+                <path d="M32,318 Q65,310 98,318 L108,332 Q65,342 22,332 Z" fill="url(#brassR)"/>
+                <path d="M22,332 Q65,342 108,332 L110,338 Q65,348 20,338 Z" fill="url(#brassDarkR)"/>
+            </svg>
+        </div>
+
+        <!-- MODE 2 : LANTERNE BORÉALE SUSPENDUE -->
+        <div class="fixture-variant variant-lanterns">
+            <div class="lantern-pendulum">
+                <canvas class="flame-canvas lantern-flame-canvas" id="flame-canvas-lanterns-right" width="160" height="190"></canvas>
+                <svg class="fixture-svg lantern-svg" viewBox="0 0 140 330" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="ironR" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#171310"/>
+                            <stop offset="45%" stop-color="#3c332c"/>
+                            <stop offset="75%" stop-color="#221c18"/>
+                            <stop offset="100%" stop-color="#0d0a08"/>
+                        </linearGradient>
+                        <radialGradient id="glassGlowR" cx="50%" cy="56%" r="58%">
+                            <stop offset="0%" stop-color="#ffea9e" stop-opacity="0.92"/>
+                            <stop offset="48%" stop-color="#f59a2e" stop-opacity="0.55"/>
+                            <stop offset="100%" stop-color="#6b290c" stop-opacity="0.22"/>
+                        </radialGradient>
+                    </defs>
+                    <!-- Chaîne de suspension -->
+                    <rect x="67" y="0" width="6" height="18" rx="3" fill="none" stroke="#8a6c34" stroke-width="2.5"/>
+                    <rect x="67" y="14" width="6" height="18" rx="3" fill="none" stroke="#634b21" stroke-width="2.5"/>
+                    <rect x="67" y="28" width="6" height="18" rx="3" fill="none" stroke="#8a6c34" stroke-width="2.5"/>
+                    <circle cx="70" cy="52" r="9" fill="none" stroke="#c89e4c" stroke-width="3.2"/>
+
+                    <!-- Chapeau / dôme de la lanterne -->
+                    <path d="M56,60 L84,60 L96,82 L44,82 Z" fill="url(#ironR)" stroke="#8e6c2b" stroke-width="1.2"/>
+                    <path d="M28,96 Q70,74 112,96 L116,104 L24,104 Z" fill="url(#ironR)" stroke="#b8903c" stroke-width="1.4"/>
+
+                    <!-- Vitres ambrées illuminées -->
+                    <polygon class="lantern-glass-glow" points="34,104 106,104 98,254 42,254" fill="url(#glassGlowR)"/>
+                    <!-- Reflet sur verre soufflé -->
+                    <polygon points="40,108 55,108 51,248 44,248" fill="rgba(255,246,214,0.16)"/>
+
+                    <!-- Armature en fer forgé & croisillons -->
+                    <polygon points="34,104 106,104 98,254 42,254" fill="none" stroke="#2c241e" stroke-width="4"/>
+                    <line x1="56" y1="104" x2="58" y2="254" stroke="#2a211b" stroke-width="3"/>
+                    <line x1="84" y1="104" x2="82" y2="254" stroke="#2a211b" stroke-width="3"/>
+                    <line x1="38" y1="178" x2="102" y2="178" stroke="#8e6c2b" stroke-width="1.5" opacity="0.7"/>
+
+                    <!-- Socle & pointe décorative -->
+                    <path d="M28,254 L112,254 L102,272 L38,272 Z" fill="url(#ironR)" stroke="#b8903c" stroke-width="1.4"/>
+                    <path d="M56,272 L84,272 L70,296 Z" fill="#8a6828"/>
+                    <circle cx="70" cy="298" r="4" fill="#d9b464"/>
+                </svg>
             </div>
-            <div class="candle-wick"></div>
-            <div class="candle-wax">
-                <span class="wax-drip d1"></span>
-                <span class="wax-drip d2"></span>
-            </div>
-            <div class="candle-holder"></div>
+        </div>
+
+        <!-- MODE 3 : BRASERO RUNIQUE EN BRONZE -->
+        <div class="fixture-variant variant-braziers">
+            <canvas class="flame-canvas brazier-flame-canvas" id="flame-canvas-braziers-right" width="190" height="230"></canvas>
+            <svg class="fixture-svg brazier-svg" viewBox="0 0 150 320" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="bronzeR" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#2a190a"/>
+                        <stop offset="28%" stop-color="#8b5f25"/>
+                        <stop offset="52%" stop-color="#d9ae58"/>
+                        <stop offset="78%" stop-color="#6b4719"/>
+                        <stop offset="100%" stop-color="#1e1207"/>
+                    </linearGradient>
+                    <radialGradient id="coalGlowR" cx="50%" cy="55%" r="55%">
+                        <stop offset="0%" stop-color="#fff0a6"/>
+                        <stop offset="38%" stop-color="#ff6e1a"/>
+                        <stop offset="78%" stop-color="#7c1608"/>
+                        <stop offset="100%" stop-color="#240905"/>
+                    </radialGradient>
+                </defs>
+                <!-- Ombre -->
+                <ellipse cx="75" cy="308" rx="54" ry="8" fill="rgba(0,0,0,0.72)"/>
+
+                <!-- Lit de braises incandescentes -->
+                <ellipse class="brazier-coals" cx="75" cy="186" rx="48" ry="13" fill="url(#coalGlowR)"/>
+                <circle cx="58" cy="184" r="7" fill="#3a160c"/>
+                <circle cx="74" cy="181" r="8" fill="#4f1c0d"/>
+                <circle cx="91" cy="185" r="7" fill="#32120a"/>
+                <circle cx="67" cy="187" r="4" fill="#ff9f38" opacity="0.85"/>
+                <circle cx="83" cy="186" r="4.5" fill="#ffae42" opacity="0.85"/>
+
+                <!-- Vasque en bronze gravée de runes -->
+                <path d="M18,186 Q75,202 132,186 L120,224 Q75,244 30,224 Z" fill="url(#bronzeR)" stroke="#3b240c" stroke-width="1.5"/>
+                <path d="M14,182 L136,182 L132,190 L18,190 Z" fill="url(#bronzeR)"/>
+                <!-- Runes gravées -->
+                <text x="75" y="216" text-anchor="middle" fill="#f3cf7a" font-size="14" opacity="0.72" letter-spacing="8">ᚺ ᛟ ᚱ</text>
+
+                <!-- Trépied forgé -->
+                <path d="M46,226 L30,304 L40,304 L55,230 Z" fill="#2c2119" stroke="#856221" stroke-width="1"/>
+                <path d="M104,226 L120,304 L110,304 L95,230 Z" fill="#2c2119" stroke="#856221" stroke-width="1"/>
+                <path d="M70,232 L70,302 L80,302 L80,232 Z" fill="#211812" stroke="#6d4f1a" stroke-width="1"/>
+                <ellipse cx="75" cy="270" rx="34" ry="5" fill="none" stroke="#9b7329" stroke-width="3"/>
+            </svg>
         </div>
     </div>
 
@@ -158,6 +476,7 @@
 
     <!-- Contrôles flottants (3D & Audio) -->
     <div class="floating-controls">
+        <button type="button" id="light-mode-btn" class="floating-btn active wax-trigger" onclick="cycleLightMode()" aria-label="Changer l'éclairage médiéval (Chandelles, Lanternes, Braseros)" title="Éclairage : Chandelles / Lanternes / Braseros">🕯️</button>
         <button type="button" id="toggle-3d-btn" class="floating-btn active" onclick="toggle3DMode()" aria-label="Activer ou désactiver l'inclinaison 3D" title="Inclinaison 3D interactive">3D</button>
         <button type="button" id="audio-btn" class="floating-btn" onclick="toggleAudio()" aria-label="Activer ou couper le son" title="Ambiance sonore">🔇</button>
     </div>
@@ -184,7 +503,12 @@
                     <div class="book-thickness-right" id="stack-right" aria-hidden="true"></div>
                     <div class="book-thickness-bottom" aria-hidden="true"></div>
                     <div class="book-spine-center" aria-hidden="true"></div>
-                    <div class="book-candlelight" aria-hidden="true"></div>
+                    <!-- Éclairage réaliste par les flammes sur le grimoire (gauche, droite et liseré doré) -->
+                    <div class="book-fire-overlay" aria-hidden="true">
+                        <div class="book-fire-left"></div>
+                        <div class="book-fire-right"></div>
+                        <div class="book-fire-rim"></div>
+                    </div>
                     <div class="book-specular" id="book-specular" aria-hidden="true"></div>
 
                     <!-- Le Grimoire (pages cuvées injectées dynamiquement depuis data.js) -->
