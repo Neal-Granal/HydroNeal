@@ -4,342 +4,509 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HydroNeal – Hydromel artisanal</title>
-    
-    <!-- Liens CSS & JS Externes -->
+    <meta name="description" content="HydroNeal : hydromel artisanal brassé dans l'ombre, partagé dans la lumière. Ouvrez le grimoire des saveurs, des runes et des légendes.">
+    <meta name="theme-color" content="#3a0505">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="HydroNeal – Le Grimoire de l'Hydromel Artisanal">
+    <meta property="og:description" content="Brassé dans l'ombre, partagé dans la lumière. Découvrez la Cuvée Sarrasin Noir et consultez les esprits de la taverne.">
+    <meta property="og:image" content="https://www.hydroneal.ca/front-label.png">
+    <meta property="og:url" content="https://www.hydroneal.ca/">
+    <meta property="og:type" content="website">
+
+    <!-- PWA & Favicon -->
+    <link rel="icon" href="icone-loup.png" type="image/png">
+    <link rel="apple-touch-icon" href="icone-loup.png">
+    <link rel="manifest" href="manifest.json">
+
+    <!-- Styles -->
     <link rel="stylesheet" href="style.css">
-    
+
     <!-- Librairies -->
-    <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script>
-    <script src="https://w.soundcloud.com/player/api.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js" defer></script>
+    <script src="https://w.soundcloud.com/player/api.js" defer></script>
+    <script src="script.js" defer></script>
 </head>
 <body>
 
+    <!-- Particules de braises -->
+    <div id="embers-container" aria-hidden="true"></div>
+
+    <!-- Notification discrète (Toast) -->
+    <div id="toast" role="status" aria-live="polite"></div>
+
     <!-- Écran d'accueil -->
     <div id="start-screen">
-        <button class="start-btn" onclick="enterSite()">Entrer dans le Royaume</button>
-        <p style="color:#888; font-size:0.8em; margin-top:10px;">(Cliquez pour activer l'ambiance sonore)</p>
+        <img src="icone-loup.png" alt="Sceau HydroNeal" class="start-emblem">
+        <h2 class="start-heading">HydroNeal</h2>
+        <button class="start-btn" onclick="enterSite(true)">Entrer dans le Royaume</button>
+        <p class="start-hint">Active l'ambiance sonore de la taverne</p>
+        <button class="start-silent-btn" onclick="enterSite(false)">Entrer en silence</button>
     </div>
 
-    <!-- MODAL DE ZOOM -->
-    <div id="zoom-modal" onclick="closeZoom()">
-        <span class="close-zoom">&times;</span>
-        <img class="modal-content" id="img-in-modal">
+    <!-- Modale de Zoom -->
+    <div id="zoom-modal" role="dialog" aria-modal="true" aria-label="Aperçu agrandi" onclick="closeZoom()">
+        <button class="close-zoom" aria-label="Fermer l'aperçu" onclick="closeZoom()">&times;</button>
+        <img class="modal-content" id="img-in-modal" alt="" onclick="event.stopPropagation()">
         <div id="caption"></div>
     </div>
 
-    <!-- Décors : Bougies Réalistes -->
-    <div class="candle-container candle-left">
-        <div class="candle-item">
-            <div class="candle-glow"></div><div class="candle-flame"></div><div class="candle-wick"></div><div class="candle-base"></div>
-        </div>
-    </div>
-    <div class="candle-container candle-right">
-        <div class="candle-item">
-            <div class="candle-glow"></div><div class="candle-flame"></div><div class="candle-wick"></div><div class="candle-base"></div>
+    <!-- Modale Sommaire -->
+    <div id="toc-modal" role="dialog" aria-modal="true" aria-label="Sommaire du Grimoire" onclick="closeToc()">
+        <div class="toc-panel" onclick="event.stopPropagation()">
+            <button class="close-toc" aria-label="Fermer le sommaire" onclick="closeToc()">&times;</button>
+            <h3>Table des Chapitres</h3>
+            <div class="divider">~ ❦ ~</div>
+            <ul class="toc-list" id="toc-list"></ul>
         </div>
     </div>
 
-    <!-- Audio -->
-    <iframe id="sc-player" src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/michael-ghelfi/alchemy-laboratory&auto_play=false&show_artwork=false&visual=false" width="1" height="1" scrolling="no" frameborder="0" allow="autoplay" style="position:fixed; top:-100px;"></iframe>
-    <div class="audio-control" onclick="toggleAudio()">🔊</div>
+    <!-- Décors : Bougies Réalistes -->
+    <div class="candle-container candle-left" aria-hidden="true">
+        <div class="candle-item">
+            <div class="candle-glow"></div>
+            <div class="candle-flame"></div>
+            <div class="candle-wick"></div>
+            <div class="candle-base"></div>
+        </div>
+    </div>
+    <div class="candle-container candle-right" aria-hidden="true">
+        <div class="candle-item">
+            <div class="candle-glow"></div>
+            <div class="candle-flame"></div>
+            <div class="candle-wick"></div>
+            <div class="candle-base"></div>
+        </div>
+    </div>
+
+    <!-- Audio SoundCloud -->
+    <iframe id="sc-player"
+        title="Ambiance sonore SoundCloud"
+        src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/michael-ghelfi/alchemy-laboratory&auto_play=false&show_artwork=false&visual=false"
+        width="1" height="1" scrolling="no" frameborder="0" allow="autoplay"
+        style="position:fixed; top:-100px; left:-100px; opacity:0; pointer-events:none;"></iframe>
+
+    <!-- Contrôle Audio -->
+    <button id="audio-btn" class="audio-control" onclick="toggleAudio()" aria-label="Activer ou couper le son" title="Ambiance sonore">🔇</button>
 
     <!-- En-tête -->
-    <div class="title-wrapper">
+    <header class="title-wrapper">
         <h1 class="main-title">HydroNeal</h1>
         <h3 class="sub-title">Brassé dans l'ombre, partagé dans la lumière</h3>
-    </div>
+    </header>
 
     <!-- Le Livre -->
-    <div class="book-wrapper">
-        <div id="book">
-            
-            <!-- 0: COUVERTURE AVANT -->
-            <div class="page page--cover-front" data-density="hard">
-                <div class="page-content">
-                    <p class="hint">~ Ouvrir le Grimoire ~</p>
-                </div>
-            </div>
+    <main class="book-section">
+        <div class="book-wrapper">
+            <div id="book">
 
-            <!-- 1: GARDE (Gauche) -->
-            <div class="page page--inside-cover">
-                <div class="page-content">
-                    <div class="ex-libris">Ex Libris<br>HydroNeal</div>
-                    <p style="margin-top:20px; color:#5d4037;">Édition du Centenaire</p>
-                    <p style="font-size:0.8em; margin-top:10px; opacity:0.7;">"Ce qui a été fermenté ne peut être désinventé."</p>
-                    
-                    <!-- Coin Extérieur Gauche -->
-                    <div class="page-bottom-mark-right"><img src="icone-loup.png" alt="Sceau Loup"></div>
-                </div>
-            </div>
-
-            <!-- 2: HISTOIRE (Droite) - Enrichie -->
-            <div class="page">
-                <div class="page-content">
-                    <div class="watermark">H</div>
-                    <h2>L'Alchimiste Sauvage</h2>
-                    <div class="divider">~ ❦ ~</div>
-                    <p class="drop-cap">Né sous les ombrages d'une forêt que les cartes ignorent, là où les hivers mordent plus fort qu'un loup affamé, Neal fut bercé par le chant de la meute.</p>
-                    <p>Mais l'appel du savoir fut plus fort. Il quitta sa tanière pour rejoindre la Citadelle des Sciences. Là-bas, il troqua sa peau de bête pour la blouse d'érudit, apprenant le langage secret des molécules.</p>
-                    <p>Aujourd'hui, il œuvre dans l'ombre, fusionnant l'instinct animal et la rigueur scientifique. Sa quête est éternelle : capturer l'essence de la forêt boréale dans une bouteille, créant un élixir capable de réchauffer l'âme des guerriers les plus endurcis.</p>
-                    
-                    <!-- Coin Extérieur Droit -->
-                    <div class="page-bottom-mark-left"><img src="icone-loup.png" alt="Sceau Loup"></div>
-                </div>
-            </div>
-
-            <!-- 3: RITUEL (Gauche) - LOGO CENTRÉ -->
-            <div class="page">
-                <div class="page-content">
-                    <h2>Le Rituel Interdit</h2>
-                    
-                    <h4>I — L’Alliance Nocturne</h4>
-                    <p>Tout commence quand la lune est haute. Le miel de sarrasin, noir et dense comme une nuit sans étoiles, est versé lentement dans l'eau de source. Aucun métal ne doit toucher le nectar.</p>
-                    
-                    <h4>II — La Chambre Secrète</h4>
-                    <p>Le breuvage est scellé dans une pièce à température contrôlée, loin des regards profanes. C'est là que la fermentation opère sa magie silencieuse, transformant le sucre en chaleur et en esprit.</p>
-                    
-                    <h4>III — La Transmutation</h4>
-                    <p>Au fil des lunes, le sucre meurt pour renaître. Le liquide trouble s'éclaircit pour devenir or liquide. Seuls les fûts jugés dignes par l'Alchimiste verront le jour.</p>
-
-                    <!-- LOGO CENTRÉ GÉANT -->
-                    <div class="page-bottom-mark-center"><img src="icone-alchimie.png" alt="Sceau Alchimie"></div>
-                </div>
-            </div>
-
-            <!-- 4: SAVEURS (Droite) - ÉTIQUETTES AGRANDIES -->
-            <div class="page">
-                <div class="page-content">
-                    <h2>Grimoire des Saveurs</h2>
-                    
-                    <div style="display: flex; justify-content: center; gap: 15px; margin-bottom: 25px;">
-                        <img src="front-label.png" alt="Face" class="label-img" onclick="zoomImage(this.src, 'Étiquette Face')">
-                        <img src="back-label.png" alt="Dos" class="label-img" onclick="zoomImage(this.src, 'Étiquette Dos')">
+                <!-- 0: COUVERTURE AVANT -->
+                <div class="page page--cover-front" data-density="hard">
+                    <div class="page-content">
+                        <p class="hint">~ Cliquer ou glisser pour ouvrir ~</p>
                     </div>
-
-                    <div class="divider">~ ❧ ~</div>
-                    <p style="text-align:center; font-style:italic; font-weight:bold; margin-bottom:10px; color:#5d0000;">Cuvée Sarrasin Noir (🌑)</p>
-                    
-                    <ul class="flavor-list">
-                        <li><span class="tag">Robe :</span> Sombre comme l'ambre fossile.</li>
-                        <li><span class="tag">Nez :</span> Puissant. Miel brut, cuir tanné.</li>
-                        <li><span class="tag">Bouche :</span> Attaque franche, notes de caramel brûlé et de malt.</li>
-                    </ul>
-                    <p style="font-size:0.9em; margin-top:10px; font-style:italic;">"Idéal pour accompagner un fromage fort ou une victoire difficile."</p>
-                    
-                    <!-- Coin Extérieur Droit -->
-                    <div class="page-bottom-mark-left"><img src="icone-loup.png" alt="Sceau"></div>
                 </div>
-            </div>
 
-            <!-- 5: RUMEURS (Gauche) - LOGO CENTRÉ -->
-            <div class="page">
-                <div class="page-content">
-                    <h2>Rumeurs de la Taverne</h2>
-                    <p style="text-align:center; opacity:0.8;">Ce que l'on murmure...</p>
-                    
-                    <div style="background:rgba(138,11,11,0.05); padding:15px; border-left:4px solid #8a0b0b; margin-bottom:15px;">
-                        <p style="margin:0; font-size:1em; font-style:italic;">"On raconte qu'une seule goutte suffit à faire repousser la barbe d'un elfe."</p>
-                        <span style="display:block; text-align:right; font-family:'Cinzel'; color:#b8860b; font-size:0.85em; margin-top:5px;">- Un nain anonyme</span>
-                    </div>
-                    
-                    <div id="ai-rumor-zone" class="generated-content" style="display:none;"></div>
-                    <div class="loader" id="rumor-loader"></div>
+                <!-- 1: GARDE & SOMMAIRE RAPIDE (Gauche) -->
+                <div class="page page--inside-cover">
+                    <div class="page-content">
+                        <div class="page-body inside-cover-body">
+                            <div class="ex-libris">Ex Libris<br>HydroNeal</div>
+                            <p class="edition-label">Édition du Centenaire</p>
+                            <p class="edition-quote">« Ce qui a été fermenté ne peut être désinventé. »</p>
 
-                    <div class="rune-container">
-                        <button class="btn-rune" onclick="generateRumor(event)">
-                            Consulter les Esprits
-                        </button>
-                    </div>
-
-                    <!-- LOGO CENTRÉ GÉANT -->
-                    <div class="page-bottom-mark-center"><img src="icone-taverne.png" alt="Sceau Taverne"></div>
-                </div>
-            </div>
-
-            <!-- 6: CREUSET (Droite) -->
-            <div class="page">
-                <div class="page-content">
-                    <h2>Le Creuset des Légendes</h2>
-                    <p style="text-align:center;">L'Alchimiste s'ennuie. Proposez-lui un ingrédient rare pour le défier.</p>
-                    <input type="text" id="ingredient-input" class="input-magic" placeholder="Ex: Piment, Sang de Dragon..." onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">
-                    <div class="rune-container">
-                        <button class="btn-rune" onclick="generateLegend(event)">Transmuter</button>
-                    </div>
-                    <div class="loader" id="legend-loader"></div>
-                    <div id="legend-output" class="generated-content"></div>
-                    <p style="font-size:0.8em; text-align:center; margin-top:20px; opacity:0.6;">Attention : Les résultats peuvent être instables.</p>
-                    
-                    <!-- Coin Extérieur Droit -->
-                    <div class="page-bottom-mark-left"><img src="icone-alchimie.png" alt="Sceau"></div>
-                </div>
-            </div>
-
-            <!-- 7: LE BESTIAIRE (Gauche) -->
-            <div class="page">
-                <div class="page-content">
-                    <h2>Le Bestiaire</h2>
-                    <div class="divider">~ ⚔ ~</div>
-                    <p style="text-align:center; margin-bottom:20px; font-style:italic;">Gardiens des Cuves Souterraines</p>
-                    
-                    <div class="beast-card">
-                        <img src="loup-de-fer.png" class="beast-img" alt="Loup" onclick="zoomImage(this.src, 'Le Loup de Fer')">
-                        <div class="beast-info">
-                            <span class="beast-name">Le Loup de Fer</span>
-                            <p class="beast-desc">Esprit protecteur invoqué lors de la pleine lune. On dit qu'il rôde autour des fûts, empêchant le vinaigre de corrompre le vin. Son souffle sent le sarrasin brûlé.</p>
+                            <nav class="quick-toc interactive-el" aria-label="Accès rapide aux chapitres">
+                                <button type="button" onclick="goToPage(2)">I. L'Alchimiste Sauvage</button>
+                                <button type="button" onclick="goToPage(4)">II. Grimoire des Saveurs</button>
+                                <button type="button" onclick="goToPage(5)">III. Rumeurs &amp; Creuset</button>
+                                <button type="button" onclick="goToPage(7)">IV. Bestiaire &amp; Code</button>
+                                <button type="button" onclick="goToPage(10)">V. Sceau Runique &amp; Carte</button>
+                            </nav>
+                        </div>
+                        <div class="page-footer-bar left-mark">
+                            <img src="icone-loup.png" alt="Sceau Loup" class="corner-seal">
+                            <span class="page-num">I</span>
                         </div>
                     </div>
-                    
-                    <div class="beast-card alt">
-                        <div class="beast-info">
-                            <span class="beast-name">La Levure Vorace</span>
-                            <p class="beast-desc">Une colonie d'entités microscopiques insatiables. Elles ne demandent aucun salaire, seulement du sucre, et paient leur dette en ivresse divine.</p>
+                </div>
+
+                <!-- 2: HISTOIRE (Droite) -->
+                <div class="page">
+                    <div class="page-content">
+                        <div class="watermark" aria-hidden="true">H</div>
+                        <div class="page-body">
+                            <h2>L'Alchimiste Sauvage</h2>
+                            <div class="divider">~ ❦ ~</div>
+                            <p class="drop-cap">Né sous les ombrages d'une forêt que les cartes ignorent, là où les hivers mordent plus fort qu'un loup affamé, Neal fut bercé par le chant de la meute.</p>
+                            <p>Mais l'appel du savoir fut plus fort. Il quitta sa tanière pour rejoindre la Citadelle des Sciences. Là-bas, il troqua sa peau de bête pour la blouse d'érudit, apprenant le langage secret des molécules.</p>
+                            <p>Aujourd'hui, il œuvre dans l'ombre, fusionnant l'instinct animal et la rigueur scientifique. Sa quête est éternelle : capturer l'essence de la forêt boréale dans une bouteille, créant un élixir capable de réchauffer l'âme des guerriers les plus endurcis.</p>
                         </div>
-                        <img src="levure-vorace.png" class="beast-img" alt="Levure" onclick="zoomImage(this.src, 'La Levure Vorace')">
+                        <div class="page-footer-bar right-mark">
+                            <span class="page-num">II</span>
+                            <img src="icone-loup.png" alt="Sceau Loup" class="corner-seal">
+                        </div>
                     </div>
-
-                    <!-- Coin Extérieur Gauche -->
-                    <div class="page-bottom-mark-right"><img src="icone-loup.png" alt="Sceau"></div>
                 </div>
-            </div>
 
-            <!-- 8: CODE MEUTE (Droite) -->
-            <div class="page">
-                <div class="page-content">
-                    <h2>Le Code de la Meute</h2>
-                    <p style="text-align:center; font-weight:bold; color:var(--blood-red);">~ Règles de Dégustation ~</p>
-                    
-                    <h4>I — Le Respect</h4>
-                    <p>On ne boit pas l'HydroNeal à la légère. Le premier verre se lève toujours vers le Nord.</p>
+                <!-- 3: RITUEL (Gauche) -->
+                <div class="page">
+                    <div class="page-content">
+                        <div class="page-body">
+                            <h2>Le Rituel Interdit</h2>
 
-                    <h4>II — Le Partage</h4>
-                    <p>Un flacon ouvert ne se referme pas avant d'avoir été partagé. L'hydromel est le lien sacré.</p>
+                            <h4>I — L’Alliance Nocturne</h4>
+                            <p>Tout commence quand la lune est haute. Le miel de sarrasin, noir et dense comme une nuit sans étoiles, est versé lentement dans l'eau de source. Aucun métal ne doit toucher le nectar.</p>
 
-                    <h4>III — La Température</h4>
-                    <p>Ni glacé comme la mort, ni bouillant comme l'enfer. Frais comme une source de montagne.</p>
+                            <h4>II — La Chambre Secrète</h4>
+                            <p>Le breuvage est scellé dans une pièce à température contrôlée, loin des regards profanes. C'est là que la fermentation opère sa magie silencieuse, transformant le sucre en chaleur et en esprit.</p>
 
-                    <h4>IV — La Patience</h4>
-                    <p>On ne brusque pas le nectar. Laissez-le respirer, comme un loup hume le vent avant la chasse.</p>
-
-                    <h4>V — L'Honneur</h4>
-                    <p>Si vous renversez une goutte, versez-en une seconde pour la terre. C'est le prix du sang versé.</p>
-
-                    <!-- Coin Extérieur Droit -->
-                    <div class="page-bottom-mark-left"><img src="icone-grimoire.png" alt="Sceau"></div>
+                            <h4>III — La Transmutation</h4>
+                            <p>Au fil des lunes, le sucre meurt pour renaître. Le liquide trouble s'éclaircit pour devenir or liquide. Seuls les fûts jugés dignes par l'Alchimiste verront le jour.</p>
+                        </div>
+                        <div class="page-footer-bar center-mark">
+                            <img src="icone-alchimie.png" alt="Sceau Alchimie" class="center-seal">
+                            <span class="page-num corner-num-left">III</span>
+                        </div>
+                    </div>
                 </div>
-            </div>
 
-            <!-- 9: FAQ (Gauche) - Enrichie -->
-            <div class="page">
-                <div class="page-content">
-                    <h2>Foire Aux Quêtes</h2>
-                    <div class="divider">~ ? ~</div>
-                    
-                    <strong style="color:#8a0b0b;">Q: Quel est ce lieu secret ?</strong>
-                    <p style="font-size:0.95em;">R: Une chambre mystique vouée à la purification.</p>
-                    
-                    <strong style="color:#8a0b0b;">Q: Livrez-vous aux Donjons ?</strong>
-                    <p style="font-size:0.95em;">R: Uniquement si la herse est levée. Nos coursiers craignent les gobelins.</p>
-                    
-                    <strong style="color:#8a0b0b;">Q: Acceptez-vous les pièces d'or ?</strong>
-                    <p style="font-size:0.95em;">R: Nous préférons les virements interbancaires, les coffres sont trop lourds à porter.</p>
+                <!-- 4: SAVEURS (Droite) -->
+                <div class="page">
+                    <div class="page-content">
+                        <div class="page-body">
+                            <h2>Grimoire des Saveurs</h2>
 
-                    <strong style="color:#8a0b0b;">Q: Effets secondaires notables ?</strong>
-                    <p style="font-size:0.95em;">R: Une envie soudaine de chanter des chants paillards et une légère augmentation du charisme (+2).</p>
+                            <div class="labels-row">
+                                <img src="front-label.png" alt="Étiquette Face HydroNeal" class="label-img zoomable" onclick="zoomImage(this.src, 'Étiquette Face — Cuvée Sarrasin Noir (14% Alc.)')">
+                                <img src="back-label.png" alt="Étiquette Dos HydroNeal" class="label-img zoomable" onclick="zoomImage(this.src, 'Étiquette Dos — HydroNeal')">
+                            </div>
 
-                    <strong style="color:#8a0b0b;">Q: Est-ce Vegan ?</strong>
-                    <p style="font-size:0.95em;">R: C'est du miel volé aux abeilles. Donc non.</p>
+                            <p class="cuvee-title">Cuvée Sarrasin Noir 🌑 <span class="cuvee-meta">14% Alc. • 75 cl</span></p>
 
-                    <strong style="color:#8a0b0b;">Q: Peut-on l'utiliser comme potion de soin ?</strong>
-                    <p style="font-size:0.95em;">R: Cela soigne l'âme et le moral, mais ne referme pas les plaies d'épée.</p>
+                            <!-- Onglets Dégustation / Accords -->
+                            <div class="taste-tabs interactive-el">
+                                <button type="button" class="taste-tab active" data-tab="notes" onclick="switchTasteTab('notes', this)">Dégustation</button>
+                                <button type="button" class="taste-tab" data-tab="pairings" onclick="switchTasteTab('pairings', this)">Accords &amp; Service</button>
+                            </div>
 
-                    <strong style="color:#8a0b0b;">Q: Qui a écrit ce grimoire ?</strong>
-                    <p style="font-size:0.95em;">R: Un moine copiste ivre, sous la dictée de l'Alchimiste.</p>
+                            <div id="tab-notes" class="taste-panel active">
+                                <ul class="flavor-list">
+                                    <li><span class="tag">Robe :</span> Sombre comme l'ambre fossile.</li>
+                                    <li><span class="tag">Nez :</span> Puissant. Miel brut, cuir tanné.</li>
+                                    <li><span class="tag">Bouche :</span> Attaque franche, notes de caramel brûlé et de malt.</li>
+                                </ul>
 
-                    <!-- Coin Extérieur Gauche -->
-                    <div class="page-bottom-mark-right"><img src="icone-loup.png" alt="Sceau"></div>
+                                <div class="stat-bars">
+                                    <div class="stat-row">
+                                        <span>Puissance</span>
+                                        <div class="stat-track"><div class="stat-fill" style="width:82%"></div></div>
+                                    </div>
+                                    <div class="stat-row">
+                                        <span>Sarrasin &amp; Malt</span>
+                                        <div class="stat-track"><div class="stat-fill" style="width:92%"></div></div>
+                                    </div>
+                                    <div class="stat-row">
+                                        <span>Douceur</span>
+                                        <div class="stat-track"><div class="stat-fill" style="width:65%"></div></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="tab-pairings" class="taste-panel">
+                                <ul class="flavor-list">
+                                    <li><span class="tag">Température :</span> Frais de cave (10–12 °C), sans glace.</li>
+                                    <li><span class="tag">Fromages :</span> Bleu affiné, cheddar vieilli ou tomme fumée.</li>
+                                    <li><span class="tag">Festin :</span> Gibier braisé, porc à l'érable ou chocolat noir 70%.</li>
+                                </ul>
+                                <p class="taste-quote">« Idéal pour accompagner un fromage fort ou une victoire difficile. »</p>
+                            </div>
+                        </div>
+                        <div class="page-footer-bar right-mark">
+                            <span class="page-num">IV</span>
+                            <img src="icone-loup.png" alt="Sceau Loup" class="corner-seal">
+                        </div>
+                    </div>
                 </div>
-            </div>
 
-            <!-- 10: RUNES (Droite) -->
-            <div class="page">
-                <div class="page-content">
-                    <h2>Sceau Runique</h2>
-                    <p style="text-align:center;">Inscrivez votre nom pour voir votre signature d'Alchimiste en Futhark.</p>
-                    <input type="text" id="rune-input" class="input-magic" placeholder="Votre Nom..." onmousedown="event.stopPropagation()" ontouchstart="event.stopPropagation()">
-                    <div id="rune-display" style="font-family:'Noto Sans Runic', 'Uncial Antiqua', sans-serif; font-size:3em; text-align:center; margin-top:30px; color:#8a0b0b; min-height:60px;"></div>
-                    
-                    <!-- Coin Extérieur Droit -->
-                    <div class="page-bottom-mark-left"><img src="icone-grimoire.png" alt="Sceau"></div>
+                <!-- 5: RUMEURS (Gauche) -->
+                <div class="page">
+                    <div class="page-content">
+                        <div class="page-body">
+                            <h2>Rumeurs de la Taverne</h2>
+                            <p class="subtitle-note">Ce que l'on murmure à la lueur des torches...</p>
+
+                            <div class="quote-box">
+                                <p>« On raconte qu'une seule goutte suffit à faire repousser la barbe d'un elfe. »</p>
+                                <span class="quote-author">- Un nain anonyme</span>
+                            </div>
+
+                            <div id="ai-rumor-zone" class="generated-content" style="display:none;"></div>
+                            <div class="loader" id="rumor-loader"></div>
+                            <p id="rumor-status" class="status-hint"></p>
+
+                            <div class="rune-container interactive-el">
+                                <button type="button" class="btn-rune" onclick="generateRumor(event)">
+                                    Consulter les Esprits
+                                </button>
+                            </div>
+                        </div>
+                        <div class="page-footer-bar center-mark">
+                            <img src="icone-taverne.png" alt="Sceau Taverne" class="center-seal">
+                            <span class="page-num corner-num-left">V</span>
+                        </div>
+                    </div>
                 </div>
-            </div>
 
-            <!-- 11: CARTE (Gauche) -->
-            <div class="page">
-                <div class="page-content">
-                    <h2>La Carte du Royaume</h2>
-                    <div class="divider">~ 🗺️ ~</div>
-                    
-                    <!-- Carte sans fond blanc grâce au CSS -->
-                    <img src="carte-royaume.png" class="map-image" style="width:100%; height:auto; margin: 20px 0;">
-                    
-                    <p style="font-size:0.9em; margin-top:20px; font-style:italic; text-align:center;">"Tous les chemins mènent à la soif."</p>
-                    <p>Au-delà des montagnes de Glace, là où le sarrasin pousse noir et dru, se trouve la source de notre pouvoir.</p>
-                    
-                    <!-- Coin Extérieur Gauche -->
-                    <div class="page-bottom-mark-right"><img src="icone-loup.png" alt="Sceau"></div>
+                <!-- 6: CREUSET (Droite) -->
+                <div class="page">
+                    <div class="page-content">
+                        <div class="page-body">
+                            <h2>Le Creuset des Légendes</h2>
+                            <p class="subtitle-note">L'Alchimiste s'ennuie. Proposez-lui un ingrédient rare pour le défier.</p>
+
+                            <input type="text" id="ingredient-input" class="input-magic interactive-el"
+                                placeholder="Ex: Piment, Sang de Dragon..."
+                                maxlength="60"
+                                autocomplete="off">
+
+                            <div class="chip-row interactive-el">
+                                <button type="button" class="chip-btn" onclick="pickIngredient('Sapin baumier')">Sapin baumier</button>
+                                <button type="button" class="chip-btn" onclick="pickIngredient('Sang de Dragon')">Sang de Dragon</button>
+                                <button type="button" class="chip-btn" onclick="pickIngredient('Bleuet boréal')">Bleuet boréal</button>
+                                <button type="button" class="chip-btn" onclick="pickIngredient('Piment fantôme')">Piment fantôme</button>
+                            </div>
+
+                            <div class="rune-container interactive-el">
+                                <button type="button" class="btn-rune" onclick="generateLegend(event)">Transmuter</button>
+                            </div>
+
+                            <div class="loader" id="legend-loader"></div>
+                            <p id="legend-status" class="status-hint"></p>
+                            <div id="legend-output" class="generated-content"></div>
+
+                            <p class="warning-note">Attention : Les résultats peuvent être instables.</p>
+                        </div>
+                        <div class="page-footer-bar right-mark">
+                            <span class="page-num">VI</span>
+                            <img src="icone-alchimie.png" alt="Sceau Alchimie" class="corner-seal">
+                        </div>
+                    </div>
                 </div>
-            </div>
 
-            <!-- 12: GARDE FINALE (Droite) - NOUVEAU POUR FERMETURE -->
-            <div class="page page--inside-cover">
-                <div class="page-content">
-                    <p style="text-align:center; margin-top:auto; margin-bottom:auto; color:#5d4037; font-style:italic; opacity:0.6;">
-                        "Fin du Grimoire"<br>
-                        ~<br>
-                        Puisse votre coupe ne jamais être vide.
-                    </p>
-                    <!-- Coin Extérieur Droit -->
-                    <div class="page-bottom-mark-left"><img src="icone-loup.png" alt="Sceau Loup"></div>
+                <!-- 7: LE BESTIAIRE (Gauche) -->
+                <div class="page">
+                    <div class="page-content">
+                        <div class="page-body">
+                            <h2>Le Bestiaire</h2>
+                            <div class="divider">~ ⚔ ~</div>
+                            <p class="subtitle-note">Gardiens des Cuves Souterraines</p>
+
+                            <div class="beast-card">
+                                <img src="loup-de-fer.png" class="beast-img zoomable" alt="Le Loup de Fer" onclick="zoomImage(this.src, 'Le Loup de Fer — Gardien des Fûts')">
+                                <div class="beast-info">
+                                    <span class="beast-name">Le Loup de Fer</span>
+                                    <p class="beast-desc">Esprit protecteur invoqué lors de la pleine lune. On dit qu'il rôde autour des fûts, empêchant le vinaigre de corrompre le vin. Son souffle sent le sarrasin brûlé.</p>
+                                </div>
+                            </div>
+
+                            <div class="beast-card alt">
+                                <div class="beast-info">
+                                    <span class="beast-name">La Levure Vorace</span>
+                                    <p class="beast-desc">Une colonie d'entités microscopiques insatiables. Elles ne demandent aucun salaire, seulement du sucre, et paient leur dette en ivresse divine.</p>
+                                </div>
+                                <img src="levure-vorace.png" class="beast-img zoomable" alt="La Levure Vorace" onclick="zoomImage(this.src, 'La Levure Vorace — Alchimiste Microscopique')">
+                            </div>
+                        </div>
+                        <div class="page-footer-bar left-mark">
+                            <img src="icone-loup.png" alt="Sceau Loup" class="corner-seal">
+                            <span class="page-num">VII</span>
+                        </div>
+                    </div>
                 </div>
-            </div>
 
-            <!-- 13: DOS (Couverture Arrière Rigide) -->
-            <div class="page page--cover-back" data-density="hard">
-                <div class="page-content">
-                    <!-- Contenu Optionnel pour le dos -->
+                <!-- 8: CODE MEUTE (Droite) -->
+                <div class="page">
+                    <div class="page-content">
+                        <div class="page-body">
+                            <h2>Le Code de la Meute</h2>
+                            <p class="subtitle-red">~ Règles de Dégustation ~</p>
+
+                            <h4>I — Le Respect</h4>
+                            <p>On ne boit pas l'HydroNeal à la légère. Le premier verre se lève toujours vers le Nord.</p>
+
+                            <h4>II — Le Partage</h4>
+                            <p>Un flacon ouvert ne se referme pas avant d'avoir été partagé. L'hydromel est le lien sacré.</p>
+
+                            <h4>III — La Température</h4>
+                            <p>Ni glacé comme la mort, ni bouillant comme l'enfer. Frais comme une source de montagne.</p>
+
+                            <h4>IV — La Patience</h4>
+                            <p>On ne brusque pas le nectar. Laissez-le respirer, comme un loup hume le vent avant la chasse.</p>
+
+                            <h4>V — L'Honneur</h4>
+                            <p>Si vous renversez une goutte, versez-en une seconde pour la terre. C'est le prix du sang versé.</p>
+                        </div>
+                        <div class="page-footer-bar right-mark">
+                            <span class="page-num">VIII</span>
+                            <img src="icone-grimoire.png" alt="Sceau Grimoire" class="corner-seal">
+                        </div>
+                    </div>
                 </div>
-            </div>
 
+                <!-- 9: FAQ (Gauche) -->
+                <div class="page">
+                    <div class="page-content">
+                        <div class="page-body faq-body">
+                            <h2>Foire Aux Quêtes</h2>
+                            <div class="divider">~ ? ~</div>
+
+                            <div class="faq-item">
+                                <strong>Q: Quel est ce lieu secret ?</strong>
+                                <p>R: Une chambre mystique vouée à la purification.</p>
+                            </div>
+                            <div class="faq-item">
+                                <strong>Q: Livrez-vous aux Donjons ?</strong>
+                                <p>R: Uniquement si la herse est levée. Nos coursiers craignent les gobelins.</p>
+                            </div>
+                            <div class="faq-item">
+                                <strong>Q: Acceptez-vous les pièces d'or ?</strong>
+                                <p>R: Nous préférons les virements interbancaires, les coffres sont trop lourds à porter.</p>
+                            </div>
+                            <div class="faq-item">
+                                <strong>Q: Effets secondaires notables ?</strong>
+                                <p>R: Une envie soudaine de chanter des chants paillards et un bonus de charisme (+2).</p>
+                            </div>
+                            <div class="faq-item">
+                                <strong>Q: Est-ce Vegan ?</strong>
+                                <p>R: C'est du miel négocié avec les abeilles. Donc non.</p>
+                            </div>
+                            <div class="faq-item">
+                                <strong>Q: Peut-on l'utiliser comme potion de soin ?</strong>
+                                <p>R: Cela soigne l'âme et le moral, mais ne referme pas les plaies d'épée.</p>
+                            </div>
+                            <div class="faq-item">
+                                <strong>Q: Qui a écrit ce grimoire ?</strong>
+                                <p>R: Un moine copiste ivre, sous la dictée de l'Alchimiste.</p>
+                            </div>
+                        </div>
+                        <div class="page-footer-bar left-mark">
+                            <img src="icone-loup.png" alt="Sceau Loup" class="corner-seal">
+                            <span class="page-num">IX</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 10: RUNES (Droite) -->
+                <div class="page">
+                    <div class="page-content">
+                        <div class="page-body">
+                            <h2>Sceau Runique</h2>
+                            <p class="subtitle-note">Inscrivez votre nom pour révéler votre signature en Futhark et votre titre dans la Meute.</p>
+
+                            <input type="text" id="rune-input" class="input-magic interactive-el"
+                                placeholder="Votre Nom..."
+                                maxlength="32"
+                                autocomplete="off">
+
+                            <div id="rune-display" class="rune-output" aria-live="polite"></div>
+                            <div id="rune-title" class="rune-title"></div>
+
+                            <div class="rune-container interactive-el">
+                                <button type="button" id="copy-rune-btn" class="btn-rune btn-small" onclick="copyRunes(event)" style="display:none;">
+                                    Copier mon Sceau
+                                </button>
+                            </div>
+                        </div>
+                        <div class="page-footer-bar right-mark">
+                            <span class="page-num">X</span>
+                            <img src="icone-grimoire.png" alt="Sceau Grimoire" class="corner-seal">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 11: CARTE (Gauche) -->
+                <div class="page">
+                    <div class="page-content">
+                        <div class="page-body">
+                            <h2>La Carte du Royaume</h2>
+                            <div class="divider">~ 🗺️ ~</div>
+
+                            <img src="carte-royaume.png" alt="Carte du Royaume HydroNeal" class="map-image zoomable" onclick="zoomImage(this.src, 'La Carte du Royaume Boréal')">
+
+                            <p class="map-quote">« Tous les chemins mènent à la soif. »</p>
+                            <p>Au-delà des montagnes de Glace, là où le sarrasin pousse noir et dru, se trouve la source de notre pouvoir.</p>
+                        </div>
+                        <div class="page-footer-bar left-mark">
+                            <img src="icone-loup.png" alt="Sceau Loup" class="corner-seal">
+                            <span class="page-num">XI</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 12: GARDE FINALE (Droite) -->
+                <div class="page page--inside-cover">
+                    <div class="page-content">
+                        <div class="page-body inside-cover-body">
+                            <p class="end-note">
+                                « Fin du Grimoire »<br>
+                                ~<br>
+                                Puisse votre coupe ne jamais être vide.
+                            </p>
+                            <button type="button" class="btn-rune btn-small interactive-el" onclick="goToPage(0)">
+                                Refermer le Grimoire
+                            </button>
+                        </div>
+                        <div class="page-footer-bar right-mark">
+                            <span class="page-num">XII</span>
+                            <img src="icone-loup.png" alt="Sceau Loup" class="corner-seal">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 13: DOS (Couverture Arrière Rigide) -->
+                <div class="page page--cover-back" data-density="hard">
+                    <div class="page-content"></div>
+                </div>
+
+            </div>
         </div>
-    </div>
+
+        <!-- Barre de Navigation du Livre -->
+        <nav class="book-controls" aria-label="Navigation du grimoire">
+            <button type="button" id="prev-btn" class="nav-btn" onclick="prevPage()" aria-label="Page précédente">❮ Précédent</button>
+            <button type="button" class="nav-btn nav-toc-btn" onclick="openToc()">
+                📜 Sommaire <span id="page-indicator">Couverture</span>
+            </button>
+            <button type="button" id="next-btn" class="nav-btn" onclick="nextPage()" aria-label="Page suivante">Suivant ❯</button>
+        </nav>
+    </main>
 
     <!-- Footer -->
     <footer>
         <div class="footer-content">
             <div class="footer-col">
                 <h4>La Guilde</h4>
-                <a href="#">Le Serment</a>
-                <a href="#">Nos Alliés</a>
-                <a href="#">Rejoindre la Meute</a>
+                <a href="#book" onclick="goToPage(8); return false;">Le Serment</a>
+                <a href="#book" onclick="goToPage(7); return false;">Nos Alliés</a>
+                <a href="#book" onclick="goToPage(10); return false;">Rejoindre la Meute</a>
             </div>
             <div class="footer-col">
                 <h4>Contact</h4>
-                <a href="mailto:contact@hydroneal.com">contact@hydroneal.com</a>
-                <p>Royaume Souterrain</p>
+                <a href="mailto:contact@hydroneal.ca">contact@hydroneal.ca</a>
+                <p>Royaume Boréal</p>
             </div>
             <div class="footer-col">
-                <h4>Suivre la Trace</h4>
+                <h4>Exploration</h4>
                 <div class="social-links">
-                    <a href="#">Instagram 🐺</a>
-                    <a href="#">Facebook 🛡️</a>
+                    <a href="#book" onclick="goToPage(4); return false;">Cuvée Sarrasin Noir 🌑</a>
+                    <a href="#book" onclick="goToPage(6); return false;">Le Creuset ⚗️</a>
                 </div>
             </div>
         </div>
         <div class="legal">
-            <p>© 2025 HydroNeal. L'abus d'alcool est dangereux pour la santé.</p>
+            <p>© 2026 HydroNeal. La modération a bien meilleur goût.</p>
         </div>
     </footer>
 
-    <script src="script.js"></script>
 </body>
 </html>
