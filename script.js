@@ -3,13 +3,179 @@ const BACKEND_URL = "https://backend-hydroneal.onrender.com/generate";
 const BACKEND_TIMEOUT_MS = 12000;
 const TYPING_SPEED = 24;
 
+// --- CATALOGUE DES 6 CUVÉES HYDRONEAL (images organisées dans images/labels/) ---
+const RECIPES = [
+    {
+        id: "nature",
+        shortLabel: "🍯 Nature",
+        name: "Hydromel Nature",
+        subtitle: "Cuvée de l'Ancêtre",
+        meta: "12% Alc./Vol. • 75 cl",
+        color: "#b87d14",
+        bgTint: "rgba(184, 125, 20, 0.16)",
+        frontImg: "images/labels/label-nature-front.png",
+        backImg: "images/labels/label-nature-back.png",
+        tasting: [
+            { tag: "Robe :", text: "Dorée et limpide." },
+            { tag: "Nez :", text: "Fleurs sauvages et cire d'abeille." },
+            { tag: "Bouche :", text: "Douceur naturelle, notes de vanille et de nectar sauvage." }
+        ],
+        stats: [
+            { label: "Douceur", value: 76 },
+            { label: "Floral", value: 88 },
+            { label: "Puissance", value: 64 }
+        ],
+        pairings: [
+            { tag: "Alchimie :", text: "100% miel brut de fleurs sauvages, eau de source et levures secrètes." },
+            { tag: "Service :", text: "Frais de cave (10–12 °C), dans un verre tulipe." },
+            { tag: "Accords :", text: "Brie coulant, noix grillées, poires rôties ou tarte au miel." }
+        ],
+        quote: "« Nectar originel fermenté lentement dans les ombres de la cave selon les rites anciens. »"
+    },
+    {
+        id: "sarrasin",
+        shortLabel: "🌑 Sarrasin",
+        name: "Hydromel Sarrasin",
+        subtitle: "Cuvée Sarrasin Noir",
+        meta: "18% Alc./Vol. • 75 cl",
+        color: "#6d3b1a",
+        bgTint: "rgba(109, 59, 26, 0.16)",
+        frontImg: "images/labels/label-sarrasin-front.png",
+        backImg: "images/labels/label-sarrasin-back.png",
+        tasting: [
+            { tag: "Robe :", text: "Ambre sombre aux reflets d'ébène." },
+            { tag: "Nez :", text: "Cuir, mélasse, fumée douce et miel brut." },
+            { tag: "Bouche :", text: "Caramel brûlé, malt rustique et finale corsée." }
+        ],
+        stats: [
+            { label: "Puissance", value: 95 },
+            { label: "Caractère", value: 96 },
+            { label: "Douceur", value: 64 }
+        ],
+        pairings: [
+            { tag: "Alchimie :", text: "Miel de sarrasin sauvage, thé noir, eau de source et levures de la meute." },
+            { tag: "Service :", text: "Tempéré frais (12–14 °C), à laisser respirer avant de trinquer." },
+            { tag: "Accords :", text: "Bleu affiné, cheddar vieilli, gibier braisé ou chocolat noir 70%." }
+        ],
+        quote: "« Idéal pour accompagner un fromage fort ou une victoire difficile. »"
+    },
+    {
+        id: "cidre-baumier",
+        shortLabel: "🌲 Cidre",
+        name: "Cidre Baumier",
+        subtitle: "Le Souffle des Forêts",
+        meta: "7% Alc./Vol. • 75 cl",
+        color: "#2d5a3c",
+        bgTint: "rgba(45, 90, 60, 0.16)",
+        frontImg: "images/labels/label-cidre-baumier-front.png",
+        backImg: "images/labels/label-cidre-baumier-back.png",
+        tasting: [
+            { tag: "Robe :", text: "Or pâle aux reflets verdoyants." },
+            { tag: "Nez :", text: "Pomme fraîche du verger, résine de sapin et aiguilles froissées." },
+            { tag: "Bouche :", text: "Attaque acidulée, fraîcheur boréale, notes boisées et résineuses." }
+        ],
+        stats: [
+            { label: "Fraîcheur", value: 94 },
+            { label: "Boisé", value: 78 },
+            { label: "Puissance", value: 42 }
+        ],
+        pairings: [
+            { tag: "Alchimie :", text: "Jus de pommes fraîches, jeunes pousses de sapin baumier et levures 71B." },
+            { tag: "Service :", text: "Bien frais (6–8 °C) pour exalter les arômes de forêt." },
+            { tag: "Accords :", text: "Raclette, tomme fermière, porc grillé ou feu de camp." }
+        ],
+        quote: "« Né de la rencontre entre le verger d'automne et la forêt boréale. »"
+    },
+    {
+        id: "citron",
+        shortLabel: "☀️ Citron",
+        name: "Élixir Citron",
+        subtitle: "Rituel de l'Or Solaire",
+        meta: "12% Alc./Vol. • 50 cl",
+        color: "#c28500",
+        bgTint: "rgba(194, 133, 0, 0.16)",
+        frontImg: "images/labels/label-citron-front.png",
+        backImg: "images/labels/label-citron-back.png",
+        tasting: [
+            { tag: "Robe :", text: "Jaune vif, or solaire lumineux." },
+            { tag: "Nez :", text: "Zeste frais, huiles essentielles d'agrumes, touche douce." },
+            { tag: "Bouche :", text: "Attaque vive, acidité confite et chaleur alchimique." }
+        ],
+        stats: [
+            { label: "Acidité", value: 90 },
+            { label: "Fraîcheur", value: 92 },
+            { label: "Puissance", value: 65 }
+        ],
+        pairings: [
+            { tag: "Alchimie :", text: "Jus de citron pressé, tanins de thé noir, eau de source et fermentation vive." },
+            { tag: "Service :", text: "Très frais (6–8 °C), pur ou sur un gros glaçon." },
+            { tag: "Accords :", text: "Fruits de mer, poissons grillés, tartare ou soleil d'été." }
+        ],
+        quote: "« Une transmutation solaire de pure clarté, vive et désaltérante. »"
+    },
+    {
+        id: "sapin-baumier",
+        shortLabel: "🌿 Sapin",
+        name: "Élixir Sapin Baumier",
+        subtitle: "Esprit des Résines Boréales",
+        meta: "18% Alc./Vol. • 50 cl",
+        color: "#1e5b4c",
+        bgTint: "rgba(30, 91, 76, 0.16)",
+        frontImg: "images/labels/label-sapin-baumier-front.png",
+        backImg: "images/labels/label-sapin-baumier-back.png",
+        tasting: [
+            { tag: "Robe :", text: "Reflets d'or vert et d'émeraude." },
+            { tag: "Nez :", text: "Résine fraîche, sève de pin, menthol sauvage." },
+            { tag: "Bouche :", text: "Attaque boisée, balsamique, grande longueur boréale." }
+        ],
+        stats: [
+            { label: "Puissance", value: 95 },
+            { label: "Résineux", value: 94 },
+            { label: "Longueur", value: 88 }
+        ],
+        pairings: [
+            { tag: "Alchimie :", text: "Jeunes pousses de sapin baumier printanières, citron, sucre et levures boréales." },
+            { tag: "Service :", text: "Frais (8–10 °C), en digestif ou à petites gorgées." },
+            { tag: "Accords :", text: "Chocolat noir, fromages fumés, bûche forestière ou nuit d'hiver." }
+        ],
+        quote: "« L'essence brute des forêts de la meute, fermentée jusqu'à pleine puissance. »"
+    },
+    {
+        id: "skittle",
+        shortLabel: "🌈 Skittle",
+        name: "Potion Skittle",
+        subtitle: "Transmutation Arc-en-Ciel",
+        meta: "12% Alc./Vol. • 50 cl",
+        color: "#6b2d8b",
+        bgTint: "rgba(107, 45, 139, 0.16)",
+        frontImg: "images/labels/label-skittle-front.png",
+        backImg: "images/labels/label-skittle-back.png",
+        tasting: [
+            { tag: "Robe :", text: "Améthyste aux reflets magiques." },
+            { tag: "Nez :", text: "Fruits confits, baies acidulées, agrumes sucrés." },
+            { tag: "Bouche :", text: "Explosion fruitée, bonbon sauvage, finale acidulée et mystique." }
+        ],
+        stats: [
+            { label: "Fruité", value: 96 },
+            { label: "Hérésie", value: 100 },
+            { label: "Puissance", value: 64 }
+        ],
+        pairings: [
+            { tag: "Alchimie :", text: "Bonbons arc-en-ciel dissous, eau de source et levures alchimiques." },
+            { tag: "Service :", text: "Très frais (4–6 °C) ou en cocktail (New York Sour / Silver Fizz)." },
+            { tag: "Accords :", text: "Défis de taverne, soirées jeux de rôle et aventuriers téméraires." }
+        ],
+        quote: "« Une hérésie alchimique née d'un défi à la taverne qui défie les lois de la nature. »"
+    }
+];
+
 // Chapitres pour le Sommaire
 const CHAPTERS = [
     { title: "Couverture du Grimoire", page: 0, roman: "—" },
     { title: "Ex Libris & Garde", page: 1, roman: "I" },
     { title: "L'Alchimiste Sauvage", page: 2, roman: "II" },
     { title: "Le Rituel Interdit", page: 3, roman: "III" },
-    { title: "Grimoire des Saveurs", page: 4, roman: "IV" },
+    { title: "Grimoire des Saveurs (6 Cuvées)", page: 4, roman: "IV" },
     { title: "Rumeurs de la Taverne", page: 5, roman: "V" },
     { title: "Le Creuset des Légendes", page: 6, roman: "VI" },
     { title: "Le Bestiaire", page: 7, roman: "VII" },
@@ -20,16 +186,15 @@ const CHAPTERS = [
     { title: "Fin du Grimoire", page: 12, roman: "XII" }
 ];
 
-// Banque locale de secours (si Render dort ou est hors-ligne)
+// Banque locale de secours (si Render est en veille ou hors-ligne)
 const FALLBACK_RUMORS = [
-    { citation: "J'ai bu un verre d'HydroNeal avant d'affronter un dragon : le dragon m'a demandé la recette.", auteur: "- Borin Barbe-de-Fer, Forgeron" },
-    { citation: "Une gorgée de Sarrasin Noir et mon luth s'est mis à jouer juste tout seul.", auteur: "- Elindor, Barde vagabond" },
-    { citation: "On dit que Neal négocie le miel directement avec la reine des abeilles sous la pleine lune.", auteur: "- Mira la Silencieuse, Voleuse" },
-    { citation: "J'en ai versé trois gouttes dans ma boussole : depuis, elle ne pointe plus le Nord mais la cave de l'Alchimiste.", auteur: "- Capitaine Varek, Navigateur" },
-    { citation: "Même les paladins les plus austères sourient après la deuxième rasade.", auteur: "- Frère Aldric, Moine copiste" },
-    { citation: "Ce n'est pas de l'hydromel, c'est de l'hiver boréal embouteillé avec un feu de camp à l'intérieur.", auteur: "- Astrid de la Toundra, Chasseresse" },
-    { citation: "Un gobelin a tenté d'en voler un fût. Il a fini par nettoyer toute la taverne en chantant.", auteur: "- Grog, Aubergiste" },
-    { citation: "Mes potions de mana ont pris leur retraite depuis que cette cuvée circule au royaume.", auteur: "- Archimage Thalos, Érudit" }
+    { citation: "J'ai bu un verre d'Hydromel Sarrasin à 18% avant d'affronter un dragon : le dragon m'a demandé la recette.", auteur: "- Borin Barbe-de-Fer, Forgeron" },
+    { citation: "Une gorgée de Potion Skittle et mon luth s'est mis à lancer des étincelles arc-en-ciel.", auteur: "- Elindor, Barde vagabond" },
+    { citation: "L'Élixir Sapin Baumier sent tellement la forêt qu'un orignal a frappé à la porte de la taverne.", auteur: "- Astrid de la Toundra, Chasseresse" },
+    { citation: "J'ai troqué trois fioles de mana contre un flacon d'Élixir Citron. Meilleur marché du siècle.", auteur: "- Archimage Thalos, Érudit" },
+    { citation: "Le Cidre Baumier est si vif qu'il réveillerait un golem de pierre en plein janvier.", auteur: "- Mira la Silencieuse, Voleuse" },
+    { citation: "On dit que Neal négocie l'Hydromel Nature directement avec la reine des abeilles sous la pleine lune.", auteur: "- Frère Aldric, Moine copiste" },
+    { citation: "Un gobelin a tenté de voler un fût dans la cave. Il a fini par nettoyer toute la taverne en chantant.", auteur: "- Grog, Aubergiste" }
 ];
 
 const MEUTE_TITLES = [
@@ -40,9 +205,9 @@ const MEUTE_TITLES = [
     "Éclaireur du Sarrasin Noir",
     "Maître des Ferments Anciens",
     "Barde de la Taverne Souterraine",
-    "Alchimiste du Givre",
+    "Alchimiste des Résines",
     "Écuyer du Loup de Fer",
-    "Sommelier des Ombres"
+    "Chimiste de l'Arc-en-Ciel"
 ];
 
 let pageFlip = null;
@@ -50,11 +215,13 @@ let scWidget = null;
 let audioEnabled = false;
 let audioCtx = null;
 let lastRumorIdx = -1;
+let currentRecipe = RECIPES[1];
 const activeTypeTimers = {};
 
 // --- INITIALISATION ---
 document.addEventListener('DOMContentLoaded', () => {
     initEmbers();
+    initRecipes();
     initBook();
     initToc();
     initRunes();
@@ -63,10 +230,15 @@ document.addEventListener('DOMContentLoaded', () => {
     initSoundCloud();
 });
 
-// --- BRAISES D'AMBIANCE ---
+// --- PARTICULES D'AMBIANCE MULTI-COULEURS ALCHIMIQUES ---
 function initEmbers() {
     const container = document.getElementById('embers-container');
     if (!container) return;
+    const colors = [
+        'radial-gradient(circle, #fff3b0 0%, #d4a135 60%, transparent 100%)',
+        'radial-gradient(circle, #c8fff4 0%, #2a8f7e 60%, transparent 100%)',
+        'radial-gradient(circle, #f3d1ff 0%, #8e44ad 60%, transparent 100%)'
+    ];
     const count = window.innerWidth < 768 ? 10 : 22;
     for (let i = 0; i < count; i++) {
         const ember = document.createElement('div');
@@ -75,10 +247,132 @@ function initEmbers() {
         ember.style.width = `${size}px`;
         ember.style.height = `${size}px`;
         ember.style.left = `${(Math.random() * 100).toFixed(1)}%`;
+        ember.style.background = colors[i % colors.length];
         ember.style.animationDuration = `${(Math.random() * 7 + 6).toFixed(1)}s`;
         ember.style.animationDelay = `${(Math.random() * 8).toFixed(1)}s`;
         container.appendChild(ember);
     }
+}
+
+// --- GRIMOIRE DES SAVEURS (6 RECETTES) ---
+function initRecipes() {
+    const selector = document.getElementById('recipe-selector');
+    if (!selector) return;
+
+    selector.innerHTML = '';
+    RECIPES.forEach(recipe => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'recipe-pill';
+        btn.dataset.id = recipe.id;
+        btn.style.setProperty('--pill-color', recipe.color);
+        btn.textContent = recipe.shortLabel;
+        btn.setAttribute('role', 'tab');
+        btn.addEventListener('click', e => {
+            e.stopPropagation();
+            selectRecipe(recipe.id);
+        });
+        selector.appendChild(btn);
+    });
+
+    selectRecipe('sarrasin');
+}
+
+function selectRecipe(recipeId) {
+    const recipe = RECIPES.find(r => r.id === recipeId) || RECIPES[0];
+    currentRecipe = recipe;
+
+    const pageEl = document.getElementById('flavors-page-content');
+    if (pageEl) {
+        pageEl.style.setProperty('--elixir-accent', recipe.color);
+        pageEl.style.setProperty('--elixir-bg', recipe.bgTint);
+    }
+
+    document.querySelectorAll('.recipe-pill').forEach(btn => {
+        const isActive = btn.dataset.id === recipe.id;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    });
+
+    const frontImg = document.getElementById('recipe-front-img');
+    const backImg = document.getElementById('recipe-back-img');
+    if (frontImg) {
+        frontImg.src = recipe.frontImg;
+        frontImg.alt = `Étiquette Face — ${recipe.name}`;
+    }
+    if (backImg) {
+        backImg.src = recipe.backImg;
+        backImg.alt = `Étiquette Dos — ${recipe.name}`;
+    }
+
+    const titleEl = document.getElementById('recipe-title');
+    const subEl = document.getElementById('recipe-subtitle');
+    const metaEl = document.getElementById('recipe-meta');
+    if (titleEl) titleEl.textContent = recipe.name;
+    if (subEl) subEl.textContent = recipe.subtitle;
+    if (metaEl) metaEl.textContent = recipe.meta;
+
+    const tastingList = document.getElementById('recipe-tasting-list');
+    if (tastingList) {
+        tastingList.innerHTML = '';
+        recipe.tasting.forEach(item => {
+            const li = document.createElement('li');
+            const span = document.createElement('span');
+            span.className = 'tag';
+            span.textContent = item.tag + ' ';
+            li.appendChild(span);
+            li.appendChild(document.createTextNode(item.text));
+            tastingList.appendChild(li);
+        });
+    }
+
+    const statsEl = document.getElementById('recipe-stats');
+    if (statsEl) {
+        statsEl.innerHTML = '';
+        recipe.stats.forEach(st => {
+            const row = document.createElement('div');
+            row.className = 'stat-row';
+            const label = document.createElement('span');
+            label.textContent = st.label;
+            const track = document.createElement('div');
+            track.className = 'stat-track';
+            const fill = document.createElement('div');
+            fill.className = 'stat-fill';
+            fill.style.width = `${st.value}%`;
+            track.appendChild(fill);
+            row.append(label, track);
+            statsEl.appendChild(row);
+        });
+    }
+
+    const pairingsList = document.getElementById('recipe-pairings-list');
+    if (pairingsList) {
+        pairingsList.innerHTML = '';
+        recipe.pairings.forEach(item => {
+            const li = document.createElement('li');
+            const span = document.createElement('span');
+            span.className = 'tag';
+            span.textContent = item.tag + ' ';
+            li.appendChild(span);
+            li.appendChild(document.createTextNode(item.text));
+            pairingsList.appendChild(li);
+        });
+    }
+
+    const quoteEl = document.getElementById('recipe-quote');
+    if (quoteEl) quoteEl.textContent = recipe.quote;
+}
+
+function openRecipe(recipeId) {
+    selectRecipe(recipeId);
+    goToPage(4);
+}
+
+function zoomCurrentLabel(side) {
+    if (!currentRecipe) return;
+    const src = side === 'front' ? currentRecipe.frontImg : currentRecipe.backImg;
+    const labelSide = side === 'front' ? 'Étiquette Face' : 'Étiquette Dos';
+    zoomImage(src, `${labelSide} — ${currentRecipe.name} (${currentRecipe.meta})`);
 }
 
 // --- LIVRE (PageFlip + Fallback sécurisé) ---
@@ -115,7 +409,6 @@ function initBook() {
 
         updateNavUI();
 
-        // Empêcher les éléments interactifs de déclencher un changement de page
         document.querySelectorAll('.interactive-el, .zoomable, input, button, a').forEach(el => {
             ['mousedown', 'pointerdown', 'touchstart'].forEach(evt => {
                 el.addEventListener(evt, e => e.stopPropagation(), { passive: true });
@@ -151,13 +444,8 @@ function updateNavUI() {
     }
 }
 
-function prevPage() {
-    if (pageFlip) pageFlip.flipPrev();
-}
-
-function nextPage() {
-    if (pageFlip) pageFlip.flipNext();
-}
+function prevPage() { if (pageFlip) pageFlip.flipPrev(); }
+function nextPage() { if (pageFlip) pageFlip.flipNext(); }
 
 function goToPage(pageIdx) {
     closeToc();
@@ -262,7 +550,6 @@ function initRunes() {
             return;
         }
 
-        // Normalisation des accents français (é -> e, ç -> c, etc.)
         const clean = raw
             .normalize("NFD")
             .replace(/[\u0300-\u036f]/g, "")
@@ -278,7 +565,6 @@ function initRunes() {
 
         display.textContent = res;
 
-        // Titre déterministe basé sur le nom
         let hash = 0;
         for (let i = 0; i < clean.length; i++) {
             hash = ((hash << 5) - hash) + clean.charCodeAt(i);
@@ -339,7 +625,6 @@ async function callBackend(prompt) {
         return { ok: true, text: data.text };
     } catch (error) {
         clearTimeout(timer);
-        console.info("Backend indisponible, bascule sur le grimoire local :", error.message);
         return { ok: false, text: null };
     }
 }
@@ -350,14 +635,11 @@ function parseJsonSafe(rawText) {
     return JSON.parse(match ? match[0] : cleaned);
 }
 
-// Machine à écrire sécurisée (annule l'animation précédente si double clic)
 function typeWriter(text, elementId) {
     const el = document.getElementById(elementId);
     if (!el) return;
 
-    if (activeTypeTimers[elementId]) {
-        clearTimeout(activeTypeTimers[elementId]);
-    }
+    if (activeTypeTimers[elementId]) clearTimeout(activeTypeTimers[elementId]);
 
     el.textContent = "";
     const clean = String(text).replace(/^["«]|["»]$/g, '').replace(/\*/g, '').trim();
@@ -395,7 +677,7 @@ async function generateRumor(e) {
     loader.style.display = 'block';
     status.textContent = "Invocation des esprits de la taverne...";
 
-    const prompt = `Incarne un personnage de fantasy (Nain, Elfe, Voleur ou Sorcier) qui vient de goûter l'hydromel HydroNeal. Invente UNE SEULE rumeur courte (1 phrase) et drôle ou mystérieuse. Réponds UNIQUEMENT en JSON sous ce format : { "citation": "Le texte de la rumeur ici", "auteur": "- Nom du Personnage, Classe" }`;
+    const prompt = `Incarne un personnage de fantasy (Nain, Elfe, Voleur ou Sorcier) qui vient de goûter un des breuvages d'HydroNeal (Hydromel Nature, Hydromel Sarrasin, Cidre Baumier, Élixir Citron, Élixir Sapin Baumier ou Potion Skittle). Invente UNE SEULE rumeur courte (1 phrase) drôle ou mystérieuse. Réponds UNIQUEMENT en JSON sous ce format : { "citation": "Le texte de la rumeur ici", "auteur": "- Nom du Personnage, Classe" }`;
 
     const result = await callBackend(prompt);
     loader.style.display = 'none';
@@ -405,13 +687,8 @@ async function generateRumor(e) {
     let isLocal = false;
 
     if (result.ok) {
-        try {
-            data = parseJsonSafe(result.text);
-        } catch {
-            data = null;
-        }
+        try { data = parseJsonSafe(result.text); } catch { data = null; }
     }
-
     if (!data || !data.citation) {
         data = getLocalRumor();
         isLocal = true;
@@ -428,8 +705,7 @@ async function generateRumor(e) {
     spanAuthor.className = 'quote-author';
     spanAuthor.textContent = data.auteur || "- Un habitué de la taverne";
 
-    box.appendChild(pQuote);
-    box.appendChild(spanAuthor);
+    box.append(pQuote, spanAuthor);
 
     const copyBtn = document.createElement('button');
     copyBtn.type = 'button';
@@ -454,14 +730,14 @@ async function generateRumor(e) {
 
 // --- CREUSET DES LÉGENDES ---
 function buildLocalLegend(ingredient) {
-    const prefixes = ["Éélixir", "Nectar", "Breuvage", "Hydromel", "Philtre"];
-    const suffixes = ["de la Lune Rouge", "du Fût Interdit", "des Cimes Boréales", "de l'Ombre Dorée", "du Loup d'Argent"];
+    const prefixes = ["Élixir", "Nectar", "Breuvage", "Hydromel", "Philtre"];
+    const suffixes = ["de la Lune Boréale", "du Fût Interdit", "des Cimes Sauvages", "de l'Alchimiste", "du Loup d'Argent"];
     const bases = [
-        "Miel de sarrasin récolté à l'équinoxe",
+        "Miel sauvage récolté à l'équinoxe",
         "Eau de source filtrée par le granit",
         "Levure vorace élevée en cave sombre",
-        "Pincée d'écorce de bouleau fumée",
-        "Écume de givre matinal"
+        "Pointe de pousses de sapin baumier",
+        "Infusion de thé noir aux tanins anciens"
     ];
     const effects = [
         `Confère +2 en Charisme et réchauffe l'âme au cœur de l'hiver, avec une finale surprenante de ${ingredient.toLowerCase()}.`,
@@ -471,11 +747,11 @@ function buildLocalLegend(ingredient) {
 
     const pick = arr => arr[Math.floor(Math.random() * arr.length)];
     const cleanIng = ingredient.charAt(0).toUpperCase() + ingredient.slice(1);
-    const chosenBases = bases.sort(() => 0.5 - Math.random()).slice(0, 3);
+    const chosenBases = [...bases].sort(() => 0.5 - Math.random()).slice(0, 3);
 
     return {
-        nom: `${pick(prefixes).replace('Éélixir', 'Élixir')} de ${cleanIng} ${pick(suffixes)}`,
-        ingredients: [`Essence pure de ${cleanIng} (infusion nocturne)`, ...chosenBases],
+        nom: `${pick(prefixes)} de ${cleanIng} ${pick(suffixes)}`,
+        ingredients: [`Essence pure de ${cleanIng} (fermentation nocturne)`, ...chosenBases],
         description: pick(effects)
     };
 }
@@ -499,7 +775,7 @@ async function generateLegend(e) {
     status.textContent = "Transmutation en cours dans le creuset...";
     out.innerHTML = '';
 
-    const prompt = `Agis comme un vieil alchimiste. L'utilisateur te donne l'ingrédient principal : "${rawIngredient}". Crée une recette d'hydromel magique. 1. Donne un Nom Épique pour la recette. 2. Liste 3 à 5 ingrédients (mélange de fantastique et commun). 3. Décris l'effet magique en une phrase courte. Réponds UNIQUEMENT en JSON sous ce format : { "nom": "Nom de la Recette", "ingredients": ["Ingrédient 1", "Ingrédient 2", "Ingrédient 3"], "description": "Description de l'effet." }`;
+    const prompt = `Agis comme un vieil alchimiste brasseur. L'utilisateur te donne l'ingrédient principal : "${rawIngredient}". Crée une recette d'élixir fermenté magique. 1. Donne un Nom Épique pour la recette. 2. Liste 3 à 5 ingrédients (mélange de fantastique et commun). 3. Décris l'effet magique en une phrase courte. Réponds UNIQUEMENT en JSON sous ce format : { "nom": "Nom de la Recette", "ingredients": ["Ingrédient 1", "Ingrédient 2", "Ingrédient 3"], "description": "Description de l'effet." }`;
 
     const result = await callBackend(prompt);
     loader.style.display = 'none';
@@ -509,13 +785,8 @@ async function generateLegend(e) {
     let isLocal = false;
 
     if (result.ok) {
-        try {
-            data = parseJsonSafe(result.text);
-        } catch {
-            data = null;
-        }
+        try { data = parseJsonSafe(result.text); } catch { data = null; }
     }
-
     if (!data || !data.nom || !Array.isArray(data.ingredients)) {
         data = buildLocalLegend(rawIngredient);
         isLocal = true;
@@ -548,8 +819,7 @@ async function generateLegend(e) {
     copyBtn.textContent = 'Copier la recette';
     copyBtn.onclick = ev => {
         ev.stopPropagation();
-        const txt = `${data.nom}\nIngrédients : ${data.ingredients.join(', ')}\nEffet : ${data.description}`;
-        copyText(txt);
+        copyText(`${data.nom}\nIngrédients : ${data.ingredients.join(', ')}\nEffet : ${data.description}`);
     };
 
     card.append(title, divider, ul, desc, copyBtn);
@@ -573,9 +843,7 @@ function initSoundCloud() {
         scWidget = SC.Widget(iframe);
         scWidget.bind(SC.Widget.Events.PLAY, () => setAudioUI(true));
         scWidget.bind(SC.Widget.Events.PAUSE, () => setAudioUI(false));
-    } catch (e) {
-        console.warn("Widget SoundCloud non initialisé :", e);
-    }
+    } catch {}
 }
 
 function setAudioUI(isPlaying) {
@@ -601,18 +869,14 @@ function enterSite(withSound = true) {
                 scWidget.setVolume(22);
                 scWidget.play();
             }
-        } catch (e) {
-            console.warn("Lecture audio bloquée :", e);
-        }
+        } catch {}
     } else {
         setAudioUI(false);
     }
 }
 
 function toggleAudio() {
-    if (!scWidget && typeof SC !== 'undefined') {
-        initSoundCloud();
-    }
+    if (!scWidget && typeof SC !== 'undefined') initSoundCloud();
     if (scWidget) {
         if (audioEnabled) {
             scWidget.pause();
@@ -627,7 +891,6 @@ function toggleAudio() {
     }
 }
 
-// Léger bruit de parchemin généré via Web Audio API (aucun fichier mp3 requis)
 function playPaperSound() {
     if (!audioEnabled) return;
     try {
@@ -660,9 +923,7 @@ function playPaperSound() {
         filter.connect(gain);
         gain.connect(audioCtx.destination);
         noise.start();
-    } catch {
-        // Ignorer si le navigateur bloque l'audio context
-    }
+    } catch {}
 }
 
 // --- UTILITAIRES ---
@@ -686,16 +947,19 @@ function showToast(message) {
     toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
 }
 
-// Exposition globale pour les handlers inline
+// Exposition globale
 window.enterSite = enterSite;
 window.toggleAudio = toggleAudio;
 window.zoomImage = zoomImage;
+window.zoomCurrentLabel = zoomCurrentLabel;
 window.closeZoom = closeZoom;
 window.openToc = openToc;
 window.closeToc = closeToc;
 window.prevPage = prevPage;
 window.nextPage = nextPage;
 window.goToPage = goToPage;
+window.selectRecipe = selectRecipe;
+window.openRecipe = openRecipe;
 window.switchTasteTab = switchTasteTab;
 window.generateRumor = generateRumor;
 window.generateLegend = generateLegend;

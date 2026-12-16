@@ -3,80 +3,105 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HydroNeal - Chemin Perdu</title>
-    <link rel="icon" href="icone-loup.png" type="image/png">
-    
+    <title>HydroNeal – Page Perdue du Grimoire</title>
+    <link rel="icon" href="images/seals/icone-loup.png" type="image/png">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=MedievalSharp&family=Cinzel+Decorative:wght@700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=MedievalSharp&family=Cinzel+Decorative:wght@700&family=Cinzel:wght@400;700&display=swap');
 
         body {
-            margin: 0; padding: 0;
-            background-color: #0a0505;
-            background-image: radial-gradient(circle at center, #1a0a0a 0%, #000000 100%);
-            height: 100vh;
-            display: flex; flex-direction: column; justify-content: center; align-items: center;
-            font-family: 'MedievalSharp', cursive; color: #8a0b0b;
-            text-align: center; overflow: hidden;
+            margin: 0;
+            padding: 20px;
+            background-color: #14100d;
+            background-image:
+                radial-gradient(circle at 50% 40%, rgba(35, 91, 82, 0.22) 0%, transparent 55%),
+                radial-gradient(circle at center, #1e1610 0%, #050403 100%);
+            min-height: 100vh;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: 'MedievalSharp', cursive;
+            color: #e6d6bc;
+            text-align: center;
+            overflow: hidden;
         }
 
         h1 {
-            font-family: 'Cinzel Decorative', cursive; font-size: 8em; margin: 0;
-            color: #3a0000; text-shadow: 0 0 20px #ff0000;
-            animation: pulse 3s infinite;
+            font-family: 'Cinzel Decorative', cursive;
+            font-size: clamp(4.5em, 15vw, 8em);
+            margin: 0;
+            background: linear-gradient(to bottom, #fff5d1 0%, #e7c675 50%, #a57726 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 22px rgba(212, 177, 106, 0.45));
+            animation: pulse 3.5s infinite ease-in-out;
         }
 
-        p { font-size: 1.5em; color: #dcbfa0; max-width: 600px; padding: 0 20px; line-height: 1.6; }
+        p {
+            font-size: 1.3em;
+            color: #dfd0b8;
+            max-width: 560px;
+            line-height: 1.6;
+            margin: 14px 0 0;
+        }
 
         .btn-return {
-            margin-top: 40px; padding: 15px 40px;
-            background: transparent; color: #d4af37;
-            border: 2px solid #d4af37; font-size: 1.2em;
-            font-family: 'Cinzel Decorative'; text-decoration: none;
-            transition: 0.3s; cursor: pointer; text-transform: uppercase;
-            box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+            margin-top: 34px;
+            padding: 14px 36px;
+            background: rgba(212, 177, 106, 0.08);
+            color: #f2d488;
+            border: 2px solid #d4b16a;
+            font-size: 1.1em;
+            font-family: 'Cinzel Decorative', cursive;
+            text-decoration: none;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            box-shadow: 0 0 18px rgba(212, 177, 106, 0.2);
         }
         .btn-return:hover {
-            background: #d4af37; color: #000;
-            box-shadow: 0 0 30px rgba(212, 175, 55, 0.6);
+            background: #d4b16a;
+            color: #14100d;
+            box-shadow: 0 0 32px rgba(242, 212, 136, 0.55);
+            transform: translateY(-2px);
         }
 
         @keyframes pulse {
-            0%, 100% { text-shadow: 0 0 20px #4a0000; opacity: 0.8; }
-            50% { text-shadow: 0 0 40px #ff0000; opacity: 1; }
+            0%, 100% { filter: drop-shadow(0 0 14px rgba(212, 177, 106, 0.35)); }
+            50% { filter: drop-shadow(0 0 30px rgba(242, 212, 136, 0.75)); }
         }
 
-        /* Particules de cendre */
         .ash {
-            position: absolute; background: #555; border-radius: 50%;
-            animation: fall linear infinite; opacity: 0;
+            position: absolute;
+            background: radial-gradient(circle, #f2d488 0%, #8e6c2b 70%, transparent 100%);
+            border-radius: 50%;
+            animation: fall linear infinite;
+            opacity: 0;
+            pointer-events: none;
         }
         @keyframes fall {
-            0% { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
-            20% { opacity: 0.6; }
-            100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+            0% { transform: translateY(-10vh); opacity: 0; }
+            20% { opacity: 0.65; }
+            100% { transform: translateY(110vh); opacity: 0; }
         }
     </style>
 </head>
 <body>
-
-    <!-- Génération de cendres en CSS/JS inline simple -->
     <script>
-        for(let i=0; i<20; i++) {
-            let ash = document.createElement('div');
+        for (let i = 0; i < 20; i++) {
+            const ash = document.createElement('div');
             ash.className = 'ash';
             ash.style.left = Math.random() * 100 + 'vw';
-            ash.style.width = Math.random() * 5 + 2 + 'px';
+            ash.style.width = (Math.random() * 4 + 2) + 'px';
             ash.style.height = ash.style.width;
-            ash.style.animationDuration = Math.random() * 5 + 5 + 's';
-            ash.style.animationDelay = Math.random() * 5 + 's';
+            ash.style.animationDuration = (Math.random() * 6 + 5) + 's';
+            ash.style.animationDelay = (Math.random() * 5) + 's';
             document.body.appendChild(ash);
         }
     </script>
 
     <h1>404</h1>
-    <p>Vous vous êtes aventuré trop loin dans les ténèbres...<br>Ce chemin ne mène nulle part, si ce n'est à l'oubli.</p>
-    
-    <a href="/" class="btn-return">Retourner à la Lumière</a>
-
+    <p>Vous vous êtes aventuré trop loin dans la forêt boréale...<br>Cette page du grimoire a disparu dans la brume.</p>
+    <a href="/" class="btn-return">Retourner au Grimoire</a>
 </body>
 </html>
